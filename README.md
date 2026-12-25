@@ -2,112 +2,109 @@
 
 **A multidisciplinary engineering, technology, and applied-skills development ecosystem.**
 
-EngHub connects education, practical engineering, competency verification, professional development, industry opportunities, and collaborative knowledge creation.
+EngHub connects education, practical engineering, competency verification, professional development, economic participation, and collaborative knowledge creation.
 
 **Its central journey is:**
 
-> **Learn → Practice → Build → Verify → Showcase → Connect → Collaborate → Contribute → Advance**
+> **Learn → Practice → Build → Verify → Showcase → Connect → Earn → Advance**
 
 ---
 
 ## Overview
 
-EngHub is designed to help individuals and organizations develop practical capabilities, demonstrate verified competencies, collaborate on meaningful projects, share knowledge, and access professional opportunities.
+EngHub is designed to help individuals and organizations develop practical capabilities, demonstrate verified competencies, collaborate on meaningful projects, share knowledge, and access economic opportunities.
 
-It extends beyond traditional learning management systems, course platforms, professional networks, and job boards by bringing these capabilities together in one integrated ecosystem.
+It extends beyond traditional learning management systems, professional networks, job boards, and freelance marketplaces by connecting these capabilities into one integrated ecosystem.
 
-EngHub supports multiple engineering, technology, and applied disciplines through shared infrastructure and discipline-specific learning, assessment, and professional development experiences.
+EngHub supports multiple engineering, technology, and applied disciplines through shared infrastructure and discipline-specific learning, assessment, professional development, and economic participation experiences.
+
+The canonical definition of the product — including pillars, journeys, non-goals, and success indicators — is maintained in [`docs/product/product-vision.md`](docs/product/product-vision.md). This README summarizes that direction for first-time readers.
 
 ---
 
-## Core Ecosystem
+## Core Product Pillars
 
-EngHub is organized around **seven major capability areas**.
+EngHub is organized around **five first-class product pillars**. These pillars define the product's long-term direction and serve as the canonical scope reference.
 
-### 1. Educational Foundation
+### 1. Education and Learning
 
-*Provides the structural foundation for multidisciplinary education.*
+*Provides accessible, structured, multidisciplinary learning experiences that develop relevant knowledge and practical skills.*
 
-- Disciplines, subject areas, topics, and concepts.
-- Competency frameworks and learning outcomes.
-- Courses, modules, lessons, and learning resources.
-- Learning paths and structured programs.
-- Educational providers and content governance.
-- Unified catalog discovery and enrollment.
-
-### 2. Learning Experience
-
-*Connects theoretical knowledge with practical application.*
-
-- Structured learning experiences.
-- Interactive lessons and exercises.
-- Practical laboratories and simulations.
+- Engineering and technology disciplines, subject areas, and concepts.
+- Courses, structured educational programs, and learning paths.
+- Competency-aligned curricula and learning outcomes.
+- Interactive lessons, exercises, laboratories, and simulations.
 - Engineering and technology projects.
-- Instructor-led learning.
-- Learner progress and activity tracking.
+- Instructor-led learning experiences.
+- Educational resources and technical documentation.
+- Learning progress, enrollment, and achievement tracking.
+- Institutional and industry-supported education.
 
-### 3. Assessment and Competency Verification
+### 2. Competency Development and Verification
 
-*Establishes reliable ways to evaluate knowledge and demonstrate practical capability.*
+*Helps individuals develop, demonstrate, and establish credible evidence of their competencies.*
 
-- Assessments and versioned rubrics.
-- Automated and human evaluation.
-- Practical and project-based assessment.
-- Evidence collection and validation.
-- Competency claims and verification.
-- Appeals and reassessment workflows.
+- Discipline-specific competency frameworks and capabilities.
+- Practical assessments, examinations, and project-based evaluation.
+- Versioned rubrics and evaluation criteria.
+- Evidence collection, review, and verification workflows.
+- Qualified assessors and independent reviews.
+- Competency claims and verification decisions.
+- Digital credentials, badges, and achievement recognition.
+- Professional competency records and verification history.
 
-### 4. Credentials and Recognition
+EngHub distinguishes between knowledge acquired, skills practiced, work completed, competencies demonstrated, competencies independently verified, and professional qualifications issued by authorized bodies.
 
-*Makes verified achievements and capabilities demonstrable.*
+### 3. Professional Growth and Development
 
-- Digital credentials and certificates.
-- Competency-based badges.
-- Credential eligibility and issuance.
-- Digital credential verification.
-- Expiration, renewal, and revocation.
-- External credential records.
-
-### 5. Professional Development
-
-*Connects learning achievements with professional growth.*
+*Helps individuals establish professional identities, develop careers, and build meaningful professional relationships.*
 
 - Professional profiles.
-- Evidence-backed portfolios.
+- Evidence-backed portfolios and project records.
 - Verified competencies and credentials.
-- Mentorship programs.
-- Professional networking.
-- Career development.
+- Mentorship, career guidance, and professional development programs.
+- Professional networking and industry relationships.
+- Internships, apprenticeships, and recruitment opportunities.
+- Career progression and professional recognition.
 
-### 6. Industry and Opportunities
+### 4. Earning and Economic Participation
 
-*Bridges education and professional development with real industry needs.*
+*Enables learners and professionals to turn their knowledge, competencies, experience, services, products, and innovations into economic value.*
 
-- Organization profiles and partnerships.
-- Industry-sponsored projects and challenges.
-- Internships and apprenticeships.
-- Employment opportunities.
-- Freelance and contract engagements.
-- Opportunity discovery and matching.
+Economic participation is a first-class product pillar, not an optional extension of recruitment or professional networking. Opportunity categories include:
 
-### 7. Community, Collaboration, and Knowledge
+- **Employment and career opportunities** — full-time, part-time, internships, apprenticeships, contract, and specialist assignments.
+- **Freelance and professional services** — software development, engineering design, technical consulting, research assistance, and specialized services.
+- **Knowledge and educational products** — paid courses, workshops, professional training, and technical publications.
+- **Mentorship and professional services** — technical mentorship, coaching, consulting, and advisory services.
+- **Innovation, research, and funding** — sponsored challenges, grants, competitions, and research programs.
+- **Products and entrepreneurship** — software products, engineering designs, physical prototypes, and technology commercialization.
 
-*Creates an integrated environment for learning together and solving real-world problems.*
+Detailed opportunity types, transaction workflows, payment policies, and marketplace requirements belong in dedicated product specifications.
 
-- Learning and professional communities.
+### 5. Community, Collaboration, and Knowledge
+
+*Creates an integrated environment where individuals and organizations exchange knowledge, solve problems, conduct research, and build together.*
+
+- Learning and engineering communities.
 - Technical discussions and Q&A.
-- Professional networks.
+- Professional networks and study groups.
 - Collaborative project workspaces.
-- Research communities and publications.
-- Workshops, conferences, and events.
-- Technical documentation and shared knowledge.
+- Research communities, publications, and knowledge repositories.
+- Workshops, conferences, competitions, and events.
 - Industry and institutional collaboration.
+
+EngHub is not intended to become a standalone social network. Its community capabilities create meaningful opportunities for technical exchange, collaboration, and knowledge development.
+
+> The five pillars are supported by a broader set of logical capabilities — identity, organizations, taxonomy, assessment, credentials, opportunities, transactions, discovery, notifications, media, administration, and audit. The complete capability model is defined in [`docs/product/product-vision.md`](docs/product/product-vision.md).
 
 ---
 
 ## Multidisciplinary Scope
 
-EngHub is designed to support disciplines including:
+EngHub is designed for multiple engineering and technology disciplines.
+
+The following examples define the **intended long-term scope**:
 
 - Software and Computer Engineering
 - Electrical and Electronics Engineering
@@ -120,9 +117,11 @@ EngHub is designed to support disciplines including:
 - Environmental Engineering
 - Data Science and Applied Artificial Intelligence
 
-> This list illustrates the intended scope, not a commitment to launch every discipline simultaneously.
+These examples do not constitute a commitment to launch every discipline in the first release. The initial disciplinary subset is selected separately and documented in the product scope and roadmap.
 
-The platform uses shared educational and professional infrastructure while allowing individual disciplines to define their own curricula, competencies, practical environments, assessment methods, evidence requirements, and professional standards.
+The platform provides shared infrastructure while allowing each discipline to define its own knowledge taxonomy, competency frameworks, educational pathways, practical activities, assessment methods, evidence requirements, professional standards, safety constraints, and economic opportunities.
+
+Some disciplines require qualified supervision, institutional authorization, professional licensing, or specialized safety controls. EngHub accounts for these requirements in its domain models, workflows, and authorization policies.
 
 ---
 
@@ -182,7 +181,7 @@ Development proceeds through controlled milestones.
 | **06** | Application foundation |
 | **07+** | Incremental capability implementation |
 
-> Each milestone must define its scope, acceptance criteria, implementation plan, tests, and review outcome.
+Each milestone must define its scope, acceptance criteria, implementation plan, tests, and review outcome.
 
 ---
 
@@ -190,13 +189,29 @@ Development proceeds through controlled milestones.
 
 Project documentation is maintained in the `docs/` directory.
 
+### Documentation Structure
+
 | Location | Purpose |
 | --- | --- |
-| `docs/product/` | Product vision, requirements, and scope |
+| `docs/product/` | Product vision, requirements, scope, and success metrics |
 | `docs/architecture/` | System architecture and domain design |
 | `docs/decisions/` | Architecture Decision Records (ADRs) |
 | `docs/engineering/` | Development standards and engineering practices |
 | `docs/roadmap/` | Milestones and implementation roadmap |
+
+### Product Documentation
+
+| Document | Responsibility |
+| --- | --- |
+| `docs/product/product-vision.md` | Canonical product vision, pillars, journeys, non-goals, and success indicators |
+| `docs/product/product-requirements.md` | Functional requirements, user needs, acceptance criteria, constraints |
+| `docs/product/user-personas.md` | User groups, goals, motivations, workflows |
+| `docs/product/user-journeys.md` | Detailed end-to-end user journeys |
+| `docs/product/scope.md` | Initial release scope, exclusions, prioritization |
+| `docs/product/success-metrics.md` | KPI definitions, targets, measurement |
+| `docs/product/economic-participation.md` | Economic opportunity and earning requirements |
+
+Referenced documents may be in progress. The current status of each document is tracked in `docs/`.
 
 ---
 
@@ -204,7 +219,7 @@ Project documentation is maintained in the `docs/` directory.
 
 **Current phase:** Foundation and architecture.
 
-The project is establishing its product requirements, architecture, technology decisions, and engineering standards before application implementation begins.
+The project is establishing its product vision, requirements, architecture, technology decisions, and engineering standards before application implementation begins.
 
 Technology selections, deployment infrastructure, and implementation details will be documented as their respective decisions are approved.
 
@@ -213,3 +228,5 @@ Technology selections, deployment infrastructure, and implementation details wil
 ## Project Motto
 
 > **EngHub — Learn. Build. Verify. Collaborate. Advance.**
+
+**Supporting principle:** Learn together. Build meaningful solutions. Demonstrate capability. Create value. Advance engineering and technology.
