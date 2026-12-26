@@ -1,367 +1,145 @@
-EngHub Domain Model
+# EngHub Domain Model
 
-Document status: Draft for review
-Document version: 1.0.0
-Document owner: EngHub Architecture Team
-Document type: Domain architecture
-Repository: "hetfs/enghub"
-Target path: "docs/architecture/domain-model.md"
-Last updated: 2026-12-26
-Approval status: Pending
+| Field | Value |
+|---|---|
+| Version | 1.2.0 |
+| Status | Draft for review; approval pending |
+| Owner | EngHub Architecture Team |
+| Path | `docs/architecture/domain-model.md` (`hetfs/enghub`) |
+| Last updated | 2026-12-26 |
 
----
+## 1. Purpose
 
-1. Introduction
+This document defines domain ownership, aggregates, states, invariants and events. It authorizes no product capability and prescribes no schema or technology.
 
-1.1 Purpose
+Shared rules live in `system-architecture.md` (section numbers refer to v2.3.0):
 
-This document defines the proposed domain model for EngHub.
+| Topic | Section |
+|---|---|
+| Module classes and dependencies | 5 |
+| Data, transactions, idempotency, reconciliation | 6 |
+| Events and workflows | 7, 8 |
+| Authorization and revocation | 10 |
+| Governance, accounts, organizations | 11, 12 |
+| Privacy | 14 |
+| Release boundaries, decisions, validation | 17–19 |
 
-It translates the system architecture into a more detailed description of the business domains, their responsibilities, core concepts, data ownership, consistency boundaries, and interactions.
+## 2. Domain Relationships
 
-It establishes:
+Arrows show logical information or request flow. They are not code or database dependencies.
 
-- Domain boundaries and ownership.
-- Core domain concepts and relationships.
-- Aggregate and entity responsibilities.
-- Domain invariants and lifecycle rules.
-- Cross-domain references and integration contracts.
-- Domain events and workflow coordination.
-- Data ownership and consistency constraints.
-- Domain-specific authorization requirements.
-
-This document describes the logical domain model. It does not prescribe a final database schema, programming language, framework, or deployment structure.
-
-1.2 Relationship to other documents
-
-Document| Responsibility
-"docs/product/product-vision.md"| Product direction, pillars, and long-term goals.
-"docs/product/product-requirements.md"| Functional and non-functional requirements.
-"docs/product/scope.md"| Initial release boundaries and exclusions.
-"docs/architecture/system-architecture.md"| System structure, architectural principles, and domain responsibilities.
-"docs/architecture/domain-model.md"| Domain concepts, ownership, invariants, and interactions.
-Architecture Decision Records| Decisions affecting implementation and architecture.
-
-The domain model must remain consistent with approved product requirements and scope.
-
-1.3 Modeling approach
-
-EngHub uses domain-driven design principles to establish explicit business boundaries.
-
-The initial implementation follows a modular monolith architecture.
-
-The model distinguishes:
-
-- Domain: A business capability with its own language and responsibilities.
-- Bounded context: A boundary within which domain concepts have consistent meanings.
-- Module: An implementation unit responsible for a bounded capability.
-- Entity: An object with a distinct identity and lifecycle.
-- Value object: An immutable value defined by its attributes.
-- Aggregate: A consistency boundary protecting business invariants.
-- Domain event: A record of a meaningful state transition.
-- Integration event: A published contract for another domain or system.
-
-These concepts guide implementation but do not require a particular framework or ORM.
-
----
-
-2. Domain Landscape
-
-2.1 Core domains
-
-EngHub is organized into the following logical domains.
-
-Domain| Primary responsibility
-Identity and Access| Accounts, authentication, sessions, and authorization infrastructure.
-Organizations| Organizational identity, membership, and administration.
-Taxonomy and Competencies| Classification, competency frameworks, and learning outcomes.
-Education and Content| Educational content, ownership, governance, and publication.
-Learning Delivery| Enrollment, learning access, activities, and progress.
-Assessment and Verification| Assessment, evidence evaluation, and competency verification.
-Credentials| Credential issuance, lifecycle, and verification.
-Professional Development| Professional identity, portfolios, mentorship, and career development.
-Economic Participation| Opportunity publication and economic participation workflows.
-Community and Knowledge| Communities, discussions, collaboration, and knowledge contributions.
-Discovery and Search| Unified discovery and search projections.
-Notifications| Notification preferences and delivery.
-Administration and Governance| Platform policies, administrative workflows, and governance.
-Audit and Reporting| Audit records and authorized reporting.
-Media and Files| File metadata, storage references, and controlled access.
-
-2.2 Domain relationships
-
-The domains collaborate through explicit contracts.
-
+```mermaid
 flowchart TB
-    Identity[Identity and Access]
-    Organizations[Organizations]
-    Taxonomy[Taxonomy and Competencies]
+    subgraph Platform["Platform Domains"]
+        IAM["Identity and Access"]
+        Media
+        Audit
+        Notifications
+        Discovery
+    end
 
-    Education[Education and Content]
-    Learning[Learning Delivery]
-    Assessment[Assessment and Verification]
-    Credentials[Credentials]
+    subgraph Business["Business Domains"]
+        Organizations
+        Education
+        Learning
+        Assessment
+        Credentials
+        Professional["Professional Development"]
+        Economic["Economic Participation"]
+        Community
+    end
 
-    Professional[Professional Development]
-    Economic[Economic Participation]
-    Community[Community and Knowledge]
+    subgraph Coordination["Governance and Coordination"]
+        Governance
+        Workflow["Workflow Coordination"]
+    end
 
-    Discovery[Discovery and Search]
-    Notifications[Notifications]
-    Governance[Administration and Governance]
-    Audit[Audit and Reporting]
-    Media[Media and Files]
-
-    Identity --> Organizations
+    IAM --> Organizations
+    IAM --> Community
     Organizations --> Education
-    Taxonomy --> Education
+    Organizations --> Economic
+    Organizations --> Community
     Education --> Learning
     Learning --> Assessment
-    Taxonomy --> Assessment
     Assessment --> Credentials
-
     Assessment --> Professional
     Credentials --> Professional
     Professional --> Economic
-    Organizations --> Economic
-
-    Identity --> Community
-    Organizations --> Community
-    Community --> Professional
-
-    Education --> Discovery
-    Learning --> Discovery
-    Professional --> Discovery
-    Economic --> Discovery
-    Community --> Discovery
-
-    Identity --> Notifications
-    Learning --> Notifications
-    Assessment --> Notifications
-    Economic --> Notifications
-    Community --> Notifications
-
-    Governance --> Education
-    Governance --> Community
-    Governance --> Economic
 
     Media --> Education
     Media --> Assessment
     Media --> Professional
     Media --> Community
 
-    Identity --> Audit
-    Organizations --> Audit
-    Assessment --> Audit
-    Governance --> Audit
+    Education & Learning & Assessment & Professional & Economic & Community --> Discovery
+    IAM & Learning & Assessment & Economic & Community --> Notifications
+    IAM & Organizations & Assessment & Governance --> Audit
 
-This diagram illustrates logical relationships. It does not establish direct database dependencies or mandatory synchronous calls.
+    Governance --> Organizations & Education & Community & Economic
+    Workflow --> Organizations & Learning & Assessment & Credentials & Governance
+```
 
-2.3 Ownership principle
+## 3. Modeling Rules
 
-Each domain owns its authoritative records and business invariants.
+- Each authoritative record has one owning domain. Others hold stable public IDs, minimal snapshots or derived projections.
+- IDs never depend on display names, storage paths or provider URLs.
+- Aggregates are the boundaries that protect invariants and are changed through their roots.
+- Meaningful lifecycles have explicit states and permitted transitions.
+- Definitions affecting historical outcomes are versioned, and decisions preserve their context.
+- Each event has one authoritative producer: the domain that lists it below.
 
-Other domains may:
+## 4. Identity and Access
 
-- Reference public identifiers.
-- Consume published integration events.
-- Request operations through public application interfaces.
-- Maintain derived projections for their own use.
+**Aggregates:** `UserAccount`, `AuthenticationIdentity`, `Session`, `RoleAssignment`, `OrganizationMembership`, `Invitation`, `AuthorizationPolicy`
 
-Other domains must not directly modify another domain's authoritative records.
+**Other concepts:** `AuthenticationCredentialReference`, `Role`, `Permission`, `AuthorizationRelationship`, `SecurityEvent`
 
----
+**States:** account and membership states are in architecture §12.
 
-3. Identity and Access Domain
+**Invariants**
 
-3.1 Purpose
+- Credential secrets are never exposed through public interfaces.
+- Suspended or deactivated accounts and revoked sessions authorize no new protected operation.
+- Role assignments are scoped. A role proves no professional qualification.
+- Membership references a valid account and organization and grants no blanket resource access.
 
-The Identity and Access domain establishes account identity, authentication, session management, and shared authorization infrastructure.
+**Events:** `UserAccountRegistered`, `UserAccountVerificationStarted`, `UserAccountActivated`, `UserAccountSuspended`, `UserAccountDeactivated`, `AuthenticationIdentityLinked`, `AuthenticationIdentityUnlinked`, `SessionCreated`, `SessionRevoked`, `RoleAssignmentCreated`, `RoleAssignmentChanged`, `RoleAssignmentRevoked`, `OrganizationInvitationIssued`, `OrganizationInvitationAccepted`, `OrganizationInvitationExpired`, `OrganizationMembershipActivated`, `OrganizationMembershipSuspended`, `OrganizationMembershipRevoked`, `AuthorizationRelationshipChanged`, `AuthorizationPolicyChanged`
 
-3.2 Core concepts
+## 5. Organizations
 
-Concept| Responsibility
-UserAccount| Represents an account registered with EngHub.
-AuthenticationIdentity| Represents a local or federated authentication identity.
-Session| Represents an authenticated interaction context.
-Role| Defines a named set of permissions.
-Permission| Represents an allowed operation.
-Policy| Defines authorization conditions.
-RoleAssignment| Connects a principal to a role within a defined scope.
-SecurityEvent| Records a security-relevant occurrence.
+**Aggregates:** `Organization`, `OrganizationProfile`, `OrganizationRelationship`
 
-3.3 Ownership boundaries
+**Other concepts:** `OrganizationClassification`, `OrganizationStatus`, `OrganizationVerificationState`, `OrganizationHistory`
 
-Identity and Access owns:
+**States:** architecture §12. Institutional verification is deferred for R1.
 
-- Account identity and lifecycle.
-- Authentication credentials and references.
-- Session lifecycle.
-- Account security settings.
-- Shared role and permission infrastructure.
-- Authorization policy evaluation interfaces.
+**Invariants**
 
-Organizations own organizational membership and organization-specific role assignments.
+- Profile changes never create a new organization identity.
+- Verification is distinct from activation and claims no external accreditation without supporting authority and evidence.
+- Deactivation preserves ownership and audit history.
+- Status changes trigger authorization and dependent-domain reevaluation.
 
-Product domains define resource-specific authorization requirements.
+**Events:** `OrganizationCreated`, `OrganizationSubmitted`, `OrganizationUnderReview`, `OrganizationVerified`, `OrganizationRejected`, `OrganizationSuspended`, `OrganizationDeactivated`, `OrganizationProfileUpdated`, `OrganizationClassificationChanged`
 
-Professional profiles are not authentication accounts.
+## 6. Education
 
-3.4 Invariants
+**Aggregates:** `EducationalProvider`, `Catalog`, `Course`, `CourseVersion`, `LearningPath`, `ContentReview`, `PublicationRecord`
 
-- An account has a stable identifier.
-- Authentication credentials must not be exposed through public application interfaces.
-- A revoked session cannot authorize subsequent protected operations.
-- Role assignments must have an explicit scope.
-- A role does not automatically establish professional qualification or subject-matter expertise.
-- Authorization must be evaluated at the protected operation, not only in the user interface.
+**Other concepts:** `CatalogEntry`, `Discipline`, `SubjectArea`, `Topic`, `LearningOutcome`, `Module`, `Lesson`, `LearningResource`, `LearningActivityDefinition`, `ContentLicense`, `ContentAttribution`
 
-3.5 Important events
+Classification is illustrative and may be many-to-many:
 
-- "UserAccountRegistered"
-- "UserAccountActivated"
-- "UserAccountSuspended"
-- "UserAccountDeactivated"
-- "SessionRevoked"
-- "AuthenticationIdentityLinked"
-- "RoleAssignmentChanged"
-
----
-
-4. Organizations Domain
-
-4.1 Purpose
-
-The Organizations domain represents institutions, companies, professional associations, and other organizational participants.
-
-4.2 Core concepts
-
-Concept| Responsibility
-Organization| Represents an organizational participant.
-OrganizationProfile| Stores public and administrative organization information.
-Membership| Represents an individual's relationship with an organization.
-OrganizationRole| Defines an organizational responsibility.
-Invitation| Represents a pending membership invitation.
-VerificationRecord| Records an organization's verification process.
-
-4.3 Ownership boundaries
-
-Organizations owns:
-
-- Organizational records.
-- Organization profiles.
-- Membership lifecycle.
-- Invitations.
-- Organization-level roles.
-- Organization verification records.
-
-The domain that owns a resource remains responsible for that resource's lifecycle.
-
-4.4 Invariants
-
-- Every organization has a stable identifier.
-- Membership must reference an existing organization and account.
-- Membership status must be explicit.
-- Organization membership does not automatically grant access to every organizational resource.
-- Verification status must distinguish unverified, pending, verified, rejected, and expired states where applicable.
-- Deactivation must not silently erase historical ownership or audit information.
-
-4.5 Important events
-
-- "OrganizationRegistered"
-- "OrganizationActivated"
-- "OrganizationMembershipCreated"
-- "OrganizationMembershipRevoked"
-- "OrganizationRoleChanged"
-- "OrganizationVerificationCompleted"
-
----
-
-5. Taxonomy and Competencies Domain
-
-5.1 Purpose
-
-This domain provides governed classification and reusable competency definitions across engineering, technology, and applied disciplines.
-
-5.2 Core concepts
-
-Concept| Responsibility
-Discipline| Represents a broad engineering or technology field.
-SubjectArea| Represents a specialization within a discipline.
-Topic| Represents a classified area of knowledge.
-Concept| Represents a specific knowledge concept.
-Capability| Represents a broad ability or functional capacity.
-Competency| Defines a demonstrable capability.
-CompetencyFramework| Groups related competency definitions.
-LearningOutcome| Describes an expected learning result.
-TaxonomyVersion| Identifies a governed classification version.
-FrameworkVersion| Identifies a competency framework version.
-
-5.3 Classification hierarchy
-
+```text
 Discipline
 └── Subject Area
     └── Topic
         └── Concept
+```
 
-Competency frameworks are related to the classification hierarchy but remain separate domain structures.
+Course structure:
 
-5.4 Ownership boundaries
-
-Taxonomy and Competencies owns:
-
-- Canonical classification identifiers.
-- Discipline and subject-area definitions.
-- Competency framework definitions.
-- Competency and capability definitions.
-- Learning outcome definitions.
-- Version history and mappings.
-
-Education and Assessment reference these definitions without independently changing them.
-
-5.5 Invariants
-
-- Canonical identifiers must remain stable.
-- Published framework versions must be immutable.
-- Historical records must reference the framework version used at the time.
-- Changes to competency definitions must preserve historical interpretation.
-- A taxonomy classification does not independently prove competency.
-- Cross-disciplinary mappings must be explicit and governed.
-
-5.6 Important events
-
-- "DisciplinePublished"
-- "TaxonomyVersionPublished"
-- "CompetencyFrameworkPublished"
-- "CompetencyDefinitionUpdated"
-- "LearningOutcomePublished"
-
----
-
-6. Education and Content Domain
-
-6.1 Purpose
-
-Education and Content owns educational definitions, content authoring, governance, publication, and provider-managed educational catalogs.
-
-6.2 Core concepts
-
-Concept| Responsibility
-EducationalProvider| Represents an approved content provider.
-Catalog| Represents a provider-managed educational catalog.
-CatalogEntry| Represents a discoverable educational resource.
-Course| Defines a structured educational experience.
-CourseVersion| Identifies a published course version.
-Module| Groups related course content.
-Lesson| Defines an instructional unit.
-LearningResource| Represents an educational resource.
-LearningActivity| Defines a practical or instructional activity.
-LearningPath| Defines an ordered or conditional learning sequence.
-ContentReview| Records a content review.
-PublicationRecord| Records publication approval and status.
-
-6.3 Educational structure
-
+```text
 Course
 └── Course Version
     └── Module
@@ -369,1029 +147,237 @@ Course
             ├── Learning Resource
             ├── Learning Activity
             └── Knowledge Check
+```
 
-A learning path may reference multiple reusable educational resources, including courses, activities, laboratories, projects, and assessments.
+- Classification is separate from competency frameworks. There is no separate taxonomy module.
+- Learning paths reuse courses, lessons, activities, laboratories, projects, resources and assessments (via contracts).
 
-6.4 Ownership boundaries
+**Invariants**
 
-Education and Content owns:
+- Published versions are immutable, and approval applies to a specific version.
+- Ownership differs from publication authority; providers need authority to publish.
+- Licensing and attribution are retained.
+- A catalog entry is not the authoritative content.
+- Publication passes required review.
+- External restrictions follow architecture §3.1.
 
-- Educational content definitions.
-- Content authoring and revision.
-- Provider-managed catalogs.
-- Content ownership and licensing metadata.
-- Review and approval workflows.
-- Publication records.
-- Published content versions.
+**Events:** `EducationalProviderRegistered`, `CatalogCreated`, `CatalogEntryPublished`, `CatalogEntryWithdrawn`, `CourseCreated`, `CourseSubmittedForReview`, `CourseApproved`, `CourseRejected`, `CourseVersionPublished`, `CourseVersionArchived`, `LearningPathPublished`, `LearningOutcomePublished`, `ContentLicenseChanged`, `ContentAccessRevoked`
 
-Learning Delivery owns learner enrollment and progress.
+## 7. Learning
 
-Assessment owns assessment evaluation and competency decisions.
+**Aggregates:** `LearningOffering`, `Enrollment`, `LearningPathInstance`, `ActivityAttempt`, `ProgressRecord`, `CompletionRecord`, `LearningTeam`
 
-6.5 Invariants
+**Other concepts:** `LearningAccess`, `LearningSchedule`, `LearningParticipation`
 
-- Published content versions are immutable.
-- Approval applies to a specific content version.
-- Content ownership and publication authority are distinct.
-- A provider must have the required authority to publish its resources.
-- Content must retain relevant licensing and attribution information.
-- Historical learner records must reference the exact content version used.
-- A catalog entry is not the authoritative content record.
+**Enrollment models (subject to scope):** self, assigned, approval, application, invitation, team.
 
-6.6 Important events
+**Proposed states:** Requested, PendingApproval, Active, Suspended, Completed, Cancelled, Rejected. They need not apply to every model.
 
-- "CourseCreated"
-- "CourseSubmittedForReview"
-- "CourseApproved"
-- "CourseRejected"
-- "CourseVersionPublished"
-- "CourseArchived"
-- "CatalogEntryPublished"
-- "CatalogEntryWithdrawn"
-
----
-
-7. Learning Delivery Domain
-
-7.1 Purpose
-
-Learning Delivery manages participation in educational experiences.
-
-It separates educational definitions from the learner's actual participation and progress.
-
-7.2 Core concepts
-
-Concept| Responsibility
-Enrollment| Represents a learner's participation in an offering.
-LearningOffering| Represents an available delivery instance.
-LearningAccess| Represents the learner's entitlement to access learning resources.
-LearningPathInstance| Represents a learner's execution of a learning path.
-ActivityAttempt| Records participation in an activity.
-ProgressRecord| Records learner progress.
-CompletionRecord| Records completion against defined criteria.
-LearningTeam| Represents a team participating in a learning experience.
-
-7.3 Enrollment models
-
-Enrollment may support:
-
-- Self-enrollment.
-- Assigned enrollment.
-- Approval-based enrollment.
-- Application-based enrollment.
-- Invitation-based enrollment.
-- Team enrollment.
-
-Enrollment and access entitlement are separate concepts.
-
-7.4 Invariants
-
-- Enrollment references a valid learning offering and learner.
-- Enrollment status must be explicit.
-- Progress must reference the relevant content and offering versions.
-- Duplicate enrollment requests must not create duplicate active records.
-- Completion must be determined by defined completion criteria.
-- Course completion does not establish independently verified competency.
-- Access revocation must not silently erase historical learning records.
-
-7.5 Important events
-
-- "LearnerEnrolled"
-- "EnrollmentApproved"
-- "EnrollmentRejected"
-- "LearningAccessGranted"
-- "LearningAccessRevoked"
-- "ActivityAttemptSubmitted"
-- "LearningProgressUpdated"
-- "LearningCompleted"
-
----
-
-8. Assessment and Verification Domain
-
-8.1 Purpose
-
-Assessment and Verification evaluates submitted work and evidence, then records decisions about demonstrated competencies.
-
-It is independent of the learning delivery lifecycle.
-
-8.2 Core concepts
-
-Concept| Responsibility
-AssessmentDefinition| Defines an assessment.
-AssessmentVersion| Identifies a version of an assessment.
-AssessmentMethod| Defines the evaluation method.
-Rubric| Defines evaluation criteria.
-RubricVersion| Identifies the rubric version used.
-Submission| Represents submitted assessment work.
-EvidenceRecord| Represents evidence supporting an evaluation.
-CompetencyClaim| Represents a claim that a competency has been demonstrated.
-Evaluation| Records an assessment or evidence evaluation.
-AssessorAuthorization| Defines an assessor's approved scope.
-VerificationDecision| Records a competency verification decision.
-ReassessmentRecord| Records a subsequent evaluation.
-
-8.3 Verification lifecycle
-
-Competency Claim
-      |
-      v
-Evidence Collection
-      |
-      v
-Evidence Submission
-      |
-      v
-Requirements Review
-      |
-      v
-Qualified Evaluation
-      |
-      v
-Verification Decision
-      |
-      v
-Competency Record
-      |
-      v
-Credential Eligibility
-
-8.4 Verification states
-
-The proposed lifecycle includes:
-
-- Pending.
-- Under Review.
-- Additional Evidence Required.
-- Verified.
-- Not Verified.
-- Expired.
-- Revoked.
-- Superseded.
-
-Every transition must have an authorized actor and a documented reason where required.
-
-8.5 Evidence model
-
-Evidence must preserve:
-
-- Evidence identifier.
-- Owner or submitting party.
-- Evidence type.
-- Source and provenance.
-- Submission timestamp.
-- Relevant artifact references.
-- Content version or integrity metadata.
-- Associated competency claim.
-- Evaluation context.
-- Review and decision history.
-
-A file hash can detect changes to content. It does not establish authorship, authenticity, or competency.
-
-8.6 Invariants
-
-- Assessment definitions and rubrics must be versioned.
-- Historical evaluations must reference the exact versions used.
-- An assessor must hold authorization for the relevant assessment scope.
-- A role assignment alone does not establish assessor qualification.
-- Evidence and submitted artifacts are distinct concepts.
-- A verification decision must retain its supporting evaluation history.
-- Revocation and supersession must preserve historical records.
-- A course completion record must not automatically become a verified competency record.
-
-8.7 Important events
-
-- "AssessmentPublished"
-- "AssessmentSubmissionReceived"
-- "EvidenceSubmitted"
-- "EvidenceReviewed"
-- "AdditionalEvidenceRequested"
-- "CompetencyVerified"
-- "CompetencyNotVerified"
-- "VerificationRevoked"
-- "VerificationExpired"
-
----
-
-9. Credentials Domain
-
-9.1 Purpose
-
-Credentials manages the issuance, lifecycle, and controlled verification of achievements and competency-related credentials.
-
-9.2 Core concepts
-
-Concept| Responsibility
-CredentialDefinition| Defines a credential type.
-Credential| Represents an issued credential.
-CredentialSubject| Identifies the credential holder.
-CredentialIssuer| Identifies the issuing authority.
-CredentialEvidence| References supporting evidence where appropriate.
-CredentialStatus| Represents the credential's lifecycle state.
-VerificationEndpoint| Supports controlled public verification.
-RevocationRecord| Records credential revocation.
+**Invariants**
 
-9.3 Credential categories
+- Enrollment is separate from access; access may be restricted while enrolled.
+- Duplicate requests create no duplicate active enrollment.
+- Progress, attempts and path instances preserve the relevant versions.
+- Completion follows defined criteria and does not establish competency.
+- Access revocation preserves history.
+- Teams enforce membership and authorization rules.
 
-Potential categories include:
-
-- Course completion.
-- Assessment achievement.
-- Competency verification.
-- Skills certificate.
-- Project achievement.
-- Program completion.
-- External qualification record.
-
-9.4 Invariants
-
-- Issuance requires an authorized issuer.
-- A credential must reference its issuance context.
-- Credential status must be explicit.
-- Revocation must preserve the original issuance record.
-- Public verification must disclose only permitted information.
-- Credential issuance must not imply recognition by an external licensing authority.
-- Credential records must not expose private assessment evidence by default.
-
-9.5 Interoperability
-
-Potential standards include:
+**Events:** `LearningOfferingPublished`, `LearnerEnrollmentRequested`, `LearnerEnrolled`, `EnrollmentApproved`, `EnrollmentRejected`, `EnrollmentSuspended`, `EnrollmentCancelled`, `LearningAccessGranted`, `LearningAccessRevoked`, `ActivityAttemptStarted`, `ActivityAttemptSubmitted`, `LearningProgressUpdated`, `LearningPathStarted`, `LearningPathCompleted`, `LearningCompleted`
 
-- "Open Badges 3.0" (https://www.imsglobal.org/spec/ob/v3p0/).
-- "W3C Verifiable Credentials Data Model 2.0" (https://www.w3.org/TR/vc-data-model-2.0/).
+## 8. Assessment
 
-The adoption and implementation of these standards require separate technical decisions.
+**Aggregates:** `AssessmentDefinition`, `AssessmentVersion`, `AssessmentSubmission`, `EvidenceReference`, `Evaluation`, `CompetencyDecision`, `AssessmentReview`
 
-9.6 Important events
+**Other concepts:** `AssessmentMethod`, `Rubric`, `RubricVersion`, `EvidenceEligibility`, `CompetencyClaim`, `AssessorAuthorization`, `ReassessmentRecord`
 
-- "CredentialIssued"
-- "CredentialPublished"
-- "CredentialVerified"
-- "CredentialRevoked"
-- "CredentialExpired"
+**States**
 
----
+- Submission (proposed): Draft, Submitted, UnderReview, AdditionalInformationRequired, Evaluated, Accepted, Rejected, Withdrawn.
+- Evidence: Eligible, Pending, Invalidated, Unavailable, UnderReview.
+- Competency: Pending, Awarded, UnderReview, Suspended, Invalidated, Expired. There is no universal expiry.
 
-10. Professional Development Domain
+Submission, evidence and competency states are independent.
 
-10.1 Purpose
+**Competency decision records:** competency and framework version, assessment context, evidence references, evaluation result, decision ID and version, authority, policy version, timestamp, history.
 
-Professional Development manages professional identity, portfolios, mentorship, career development, and professional relationships.
+**Invariants**
 
-10.2 Core concepts
+- Definitions and rubrics are versioned; evaluations reference exact versions.
+- Assessors need authorization for the scope; a role alone proves no qualification.
+- Evidence references an immutable `fileVersionId` and the observed Media status version.
+- Availability is not eligibility; unknown or stale status never confirms it.
+- File changes, restoration, user-visible states and the accepted race risk follow architecture §9.1.
 
-Concept| Responsibility
-ProfessionalProfile| Represents an individual's professional identity.
-ProfessionalExperience| Records professional or practical experience.
-Portfolio| Organizes a person's work and achievements.
-PortfolioEntry| References a work item or achievement.
-ProfessionalRelationship| Represents an explicitly defined professional relationship.
-MentorshipRelationship| Represents a developmental mentoring relationship.
-CareerDevelopmentPlan| Records professional development goals.
-ProfessionalRecognition| References recognized achievements or credentials.
+**Events:** `AssessmentPublished`, `AssessmentSubmissionReceived`, `AssessmentSubmissionWithdrawn`, `EvidenceReferenceCreated`, `EvidenceEligibilityChanged`, `EvidenceInvalidated`, `EvidenceReviewStarted`, `AssessmentReviewStarted`, `AssessmentEvaluated`, `AssessmentDecisionRecorded`, `CompetencyAwarded`, `CompetencyReviewStarted`, `CompetencySuspended`, `CompetencyInvalidated`, `CompetencyExpired`, `CompetencyRestored`
 
-10.3 Ownership boundaries
+## 9. Credentials
 
-Professional Development owns professional profiles, portfolio organization, and developmental relationships.
+**Status:** issuance is conditional or deferred and not authorized for R1.
 
-Assessment owns verified competency decisions.
+**Aggregates:** `CredentialDefinition`, `Credential`, `CredentialVerificationRequest`, `RevocationRecord`
 
-Credentials owns issued credentials.
+**Other concepts:** `CredentialSubject`, `CredentialIssuer`, `CredentialEvidenceReference`, `CredentialDependency`, `CredentialStatus`, `CredentialPolicyVersion`
 
-Economic Participation owns commercial opportunity and engagement workflows.
+**States**
 
-10.4 Invariants
+- Dependency: Satisfied, Pending, Unsatisfied, UnderReview, Invalidated.
+- Credential (proposed): Pending, Issued, Active, UnderReview, Suspended, Revoked, Expired, Superseded.
 
-- A professional profile references an account but is not an authentication account.
-- Profile visibility must be explicit.
-- Portfolio entries must preserve ownership, attribution, and licensing restrictions.
-- Team contributions must not be represented as individual ownership without permission.
-- Mentorship requires consent and defined participation boundaries.
-- Developmental mentorship must be distinguished from paid commercial services.
-- External qualifications must not be represented as EngHub-verified competencies without appropriate verification.
+**Invariants**
 
-10.5 Important events
+- Issuance requires an authorized issuer and records its context.
+- Eligibility records exact competency decision IDs and versions; stale or unknown data never satisfies it.
+- Revocation and transitions preserve history.
+- Verification discloses only permitted data; private evidence is not exposed by default.
+- Competency restoration triggers reevaluation, not automatic restoration.
 
-- "ProfessionalProfileCreated"
-- "ProfessionalProfileUpdated"
-- "PortfolioEntryPublished"
-- "MentorshipRequested"
-- "MentorshipAccepted"
-- "MentorshipEnded"
-- "CareerDevelopmentPlanUpdated"
+**Events (when authorized):** `CredentialEligibilityEvaluated`, `CredentialIssued`, `CredentialPublished`, `CredentialVerificationRequested`, `CredentialVerified`, `CredentialReviewStarted`, `CredentialSuspended`, `CredentialRevoked`, `CredentialExpired`, `CredentialRestored`
 
----
+**Possible standards (undecided):** [Open Badges 3.0](https://www.imsglobal.org/spec/ob/v3p0/), [W3C Verifiable Credentials 2.0](https://www.w3.org/TR/vc-data-model-2.0/)
 
-11. Economic Participation Domain
+## 10. Professional Development
 
-11.1 Purpose
+**Aggregates:** `ProfessionalProfile`, `DevelopmentGoal` (development plan), `Portfolio`, `PortfolioItem`, `CareerProgressRecord`
 
-Economic Participation manages the discovery and publication of opportunities through which individuals and organizations can create or exchange economic value.
+**Other concepts:** `ProfessionalExperience`, `ProfessionalInterest`, `ProfessionalSkillReference`, `DevelopmentActivity`, `ProfessionalOpportunityReference`
 
-11.2 Core concepts
+**Invariants**
 
-Concept| Responsibility
-Opportunity| Represents an economic opportunity.
-OpportunityCategory| Classifies an opportunity.
-OpportunityPublisher| Identifies the publishing party.
-OpportunityRequirement| Records publisher-declared requirements.
-OpportunityTerms| Records stated conditions and terms.
-OpportunityStatus| Represents publication and availability status.
-OpportunityApplication| Represents an application where supported.
-Engagement| Represents an agreed commercial or professional engagement where supported.
+- A profile references an account but grants no authentication or authorization.
+- Competency and credential references keep their authoritative IDs.
+- Portfolio items preserve ownership and provenance and use Media IDs.
+- Self-declared claims are never shown as verified competencies.
+- Visibility follows authorization and privacy policy.
+- Mentorship is deferred.
 
-11.3 Opportunity categories
+**Events:** `ProfessionalProfileCreated`, `ProfessionalProfileUpdated`, `DevelopmentGoalCreated`, `DevelopmentGoalUpdated`, `DevelopmentActivityRecorded`, `PortfolioCreated`, `PortfolioItemAdded`, `PortfolioItemRemoved`, `CareerProgressRecorded`
 
-- Employment.
-- Internship and apprenticeship.
-- Freelance and professional services.
-- Knowledge products and educational services.
-- Paid mentorship and advisory services.
-- Research funding and sponsored challenges.
-- Entrepreneurship and product commercialization.
+## 11. Economic Participation
 
-11.4 Ownership boundaries
-
-Economic Participation owns opportunity records and commercial engagement workflows.
-
-Professional Development owns professional identity and career development.
-
-Organizations own organizational identity and membership.
-
-11.5 Invariants
-
-- Every opportunity has an identifiable publisher.
-- Opportunity status must be explicit.
-- Publisher-declared requirements must not be represented as independently verified eligibility.
-- Opportunity terms must be visible before a user makes a consequential decision.
-- Expired or withdrawn opportunities must not appear as active.
-- Fraud reports and moderation actions must retain appropriate audit history.
-- Commercial engagement must not be inferred from opportunity publication.
-
-11.6 Initial-release boundary
-
-The initial release should prioritize:
-
-- Opportunity publication.
-- Discovery and filtering.
-- Publisher information.
-- Transparent terms.
-- Moderation and reporting.
-- Availability and expiry management.
-
-Applications, advanced matching, agreements, payment processing, escrow, payouts, and commercial dispute resolution remain subject to approved scope and separate architecture decisions.
+**Scope:** no marketplace, payment, financial, escrow or transaction processing is approved.
 
-11.7 Important events
-
-- "OpportunityCreated"
-- "OpportunitySubmittedForReview"
-- "OpportunityPublished"
-- "OpportunityUpdated"
-- "OpportunityExpired"
-- "OpportunityWithdrawn"
-- "OpportunityReported"
-
----
+**Aggregates:** `EconomicOpportunity`, `ParticipationApplication`, `ParticipationRecord`, `ContributionRecord`, `EligibilityEvaluation`
 
-12. Community and Knowledge Domain
+**Other concepts:** `ParticipationAgreement`, `EconomicActivity`, `SettlementReference`
 
-12.1 Purpose
+**Invariants**
 
-Community and Knowledge supports technical exchange, collaborative learning, problem-solving, and knowledge development.
+- Participation has an explicit status and valid subject and opportunity.
+- Eligibility uses authoritative records and is reevaluated on change.
+- Decision and agreement history is preserved.
+- A settlement reference is not the settlement record; participation implies no payment.
+- Duplicate commands create no duplicate participation.
 
-It is an integrated EngHub capability rather than a standalone social network.
+**Events (authorized capabilities only):** `EconomicOpportunityCreated`, `EconomicOpportunityPublished`, `EconomicOpportunityWithdrawn`, `ParticipationApplicationSubmitted`, `ParticipationApplicationAccepted`, `ParticipationApplicationRejected`, `ParticipationStarted`, `ParticipationSuspended`, `ParticipationCompleted`, `ContributionRecorded`
 
-12.2 Core concepts
-
-Concept| Responsibility
-Community| Represents a governed community.
-CommunityMembership| Represents participation in a community.
-Discussion| Represents a topic of discussion.
-Question| Represents a technical or educational question.
-Answer| Represents a response to a question.
-Comment| Represents a contextual contribution.
-KnowledgeResource| Represents a reusable knowledge contribution.
-Contribution| Records a user's contribution.
-ModerationCase| Records a governance or moderation case.
-CommunityEvent| Represents an organized event.
+## 12. Community
 
-12.3 Relationship types
+**Aggregates:** `Community`, `Discussion`, `DiscussionPost`, `KnowledgeContribution`, `CollaborationSpace`, `ModerationCase`
 
-The domain must distinguish:
+**Other concepts:** `CommunityProfile`, `CommunityMembershipReference`, `Comment`, `CollaborationActivity`, `ModerationDecision`, `CommunityGuidelineVersion`
 
-- Following.
-- Connecting.
-- Community membership.
-- Mentorship.
-- Collaboration.
-- Organizational affiliation.
+**Invariants**
 
-These relationships have different permissions and lifecycles.
+- Discussions belong to an authorized community.
+- Contributions preserve author, source and attribution.
+- Edits and removals preserve required history.
+- Membership grants no blanket access.
+- Moderation is authorized and audited where required.
 
-12.4 Knowledge lifecycle
+**Events:** `CommunityCreated`, `CommunityUpdated`, `DiscussionCreated`, `DiscussionPostCreated`, `DiscussionPostUpdated`, `DiscussionPostRemoved`, `KnowledgeContributionPublished`, `CollaborationSpaceCreated`, `CollaborationActivityRecorded`, `ModerationCaseOpened`, `ModerationDecisionRecorded`
 
-Contribution
-    |
-    v
-Classification
-    |
-    v
-Review
-    |
-    v
-Publication
-    |
-    v
-Discovery and Reuse
-    |
-    v
-Maintenance
+## 13. Media
 
-12.5 Invariants
+**Aggregates:** `MediaAsset`, `FileVersion`, `FileScan`
 
-- Contributions must retain authorship and attribution.
-- Community visibility must be explicit.
-- Moderation actions must be authorized and auditable.
-- An accepted answer is not automatically a technically verified answer.
-- Collaboration participation does not independently establish competency.
-- Research contributions must preserve appropriate authorship, citation, provenance, and licensing information.
-- Community membership does not imply unrestricted access to every resource.
-- Intellectual property and confidentiality restrictions must be respected.
+**Other concepts:** `StorageReference`, `FileAvailability`, `FileLifecycleStatus`, `FileAccessPolicyReference`, `FileProvenance`
 
-12.6 Important events
+**Invariants**
 
-- "CommunityCreated"
-- "CommunityMembershipChanged"
-- "DiscussionPublished"
-- "QuestionPublished"
-- "AnswerSubmitted"
-- "AnswerAccepted"
-- "KnowledgeResourcePublished"
-- "ModerationCaseOpened"
-- "ModerationActionApplied"
+- File versions are immutable; new content creates a new version.
+- Availability is explicit; quarantined or rejected files are unavailable.
+- Deleted files are not returned through normal retrieval.
+- Restoration preserves lifecycle history.
+- Access is authorized. Media does not decide evidence eligibility.
 
----
+**Events:** listed in architecture §9.1.
 
-13. Discovery and Search Domain
+## 14. Audit
 
-13.1 Purpose
+**Records:** append-oriented `AuditRecord` with `AuditActor`, `AuditAction`, `AuditTarget`, `AuditContext`, `AuditCorrelation`, `AuditPolicyReference`
 
-Discovery and Search provides unified discovery across authorized EngHub resources.
+**Invariants**
 
-13.2 Core concepts
+- Required records commit with the business change (architecture §6.2).
+- Records are never silently rewritten.
+- Access is restricted and sensitive data minimized.
+- Audit does not replace domain or workflow history, and records are not ordinary business events.
 
-Concept| Responsibility
-SearchDocument| Represents a derived searchable resource.
-SearchProjection| Represents a read-optimized view.
-SearchIndexMetadata| Tracks indexing state and version.
-SearchQuery| Represents a discovery request.
-RelevanceConfiguration| Defines ranking and retrieval behavior.
+## 15. Notifications
 
-13.3 Ownership boundaries
+**Aggregates:** `NotificationRequest`, `NotificationTemplate`, `NotificationPreference`, `DeliveryAttempt`
 
-Discovery owns search projections, indexing metadata, and query orchestration.
+**Other concepts:** `NotificationRecipientReference`, `NotificationChannel`, `NotificationTemplateVersion`, `ProviderReference`, `DeliveryOutcome`, `NotificationPolicy`
 
-The original resource remains authoritative in its owning domain.
+**Invariants:** architecture §13. Duplicate requests create one logical notification.
 
-13.4 Invariants
+**Events:** `NotificationRequested`, `NotificationAccepted`, `NotificationDeliveryStarted`, `NotificationDeliveryAttempted`, `NotificationDelivered`, `NotificationDeliveryFailed`, `NotificationDeliveryRetryScheduled`, `NotificationDeliveryEscalated`, `NotificationCancelled`, `NotificationPreferenceChanged`
 
-- Search indexes are derived data.
-- Search must not become an authorization authority.
-- Restricted resources must not be disclosed through search results.
-- Resource access must be revalidated against the owning domain.
-- Indexing must tolerate duplicate and out-of-order events.
-- Deleted or withdrawn resources must be removed or made inaccessible.
-- Search projections must be rebuildable from authoritative records and events.
+## 16. Discovery
 
-13.5 Important events
+**Derived concepts:** `SearchDocument`, `SearchProjection`, `SearchIndex`, `DiscoveryQuery`, `DiscoveryFilter`, `IndexingRecord`, `ProjectionVersion`
 
-- "SearchProjectionCreated"
-- "SearchProjectionUpdated"
-- "SearchProjectionRemoved"
-- "SearchIndexRebuilt"
+**Invariants:** architecture §13. Every projection keeps its source ID, version and provenance.
 
----
+**Events:** `SearchProjectionUpdated`, `SearchIndexRefreshStarted`, `SearchIndexRefreshCompleted`, `SearchIndexRefreshFailed`, `SearchProjectionRebuilt`
 
-14. Notifications Domain
+## 17. Governance
 
-14.1 Purpose
+**Aggregates:** `GovernanceCase`, `GovernanceDecision`, `DecisionApplication`, `GovernanceReview`
 
-Notifications manages user notification preferences, notification records, and delivery attempts.
+**Other concepts:** `GovernanceSubmission`, `GovernanceEvidenceReference`, `DecisionAuthority`, `DecisionPolicyVersion`, `DecisionRationale`
 
-14.2 Core concepts
+**Proposed case states:** Submitted, UnderReview, AdditionalInformationRequired, DecisionPending, Decided, Closed, Escalated.
 
-Concept| Responsibility
-Notification| Represents a user-facing notification.
-NotificationPreference| Defines delivery preferences.
-NotificationTemplate| Defines a notification format.
-DeliveryAttempt| Records a delivery attempt.
-NotificationChannel| Represents a delivery channel.
+**Invariants:** the decision envelope, application states and target validation are in architecture §11. Every decision identifies its authority, policy version and target.
 
-14.3 Invariants
+**Events:** `GovernanceCaseSubmitted`, `GovernanceCaseUnderReview`, `GovernanceEvidenceRequested`, `GovernanceDecisionRecorded`, `GovernanceDecisionSubmitted`, `GovernanceDecisionAccepted`, `GovernanceDecisionApplied`, `GovernanceDecisionRejected`, `GovernanceDecisionEscalated`, `GovernanceCaseClosed`
 
-- Notification delivery must respect user preferences and applicable policies.
-- Delivery attempts must be traceable.
-- Duplicate event processing must not create uncontrolled duplicate notifications.
-- Sensitive content must not be disclosed through an inappropriate channel.
-- Delivery failure must not silently erase the notification record.
-- Notification content must not replace authoritative domain information.
+## 18. Workflow Coordination
 
-14.4 Important events
+**Aggregates:** `WorkflowInstance`, `ParticipantInvocation`, `CompensationRecord`, `EscalationRecord`
 
-- "NotificationCreated"
-- "NotificationDeliveryRequested"
-- "NotificationDelivered"
-- "NotificationDeliveryFailed"
-- "NotificationPreferenceChanged"
+**Other concepts:** `WorkflowDefinitionReference`, `WorkflowStep`, `ParticipantOperationReference`, `WorkflowTransition`, `RetryRecord`, `TimeoutRecord`, `WorkflowCorrelation`
 
----
+**General states:** Requested, Accepted, Running, Pending, Completed, Rejected, Failed, Unknown, Escalated, Cancelled.
 
-15. Administration and Governance Domain
+**Invariants:** architecture §8.
 
-15.1 Purpose
+**Events:** `WorkflowRequested`, `WorkflowAccepted`, `WorkflowStarted`, `WorkflowStepStarted`, `WorkflowParticipantInvoked`, `WorkflowParticipantCompleted`, `WorkflowParticipantFailed`, `WorkflowParticipantOutcomeUnknown`, `WorkflowRetryScheduled`, `WorkflowCompensationRequested`, `WorkflowCompensationCompleted`, `WorkflowEscalated`, `WorkflowCompleted`, `WorkflowFailed`
 
-Administration and Governance manages platform-wide governance policies and administrative workflows.
+## 19. Reporting
 
-15.2 Core concepts
+Reporting is not a domain and is subject to scope.
 
-Concept| Responsibility
-GovernancePolicy| Defines a governed platform policy.
-PolicyVersion| Identifies a specific policy version.
-AdministrativeAction| Records an administrative operation.
-ReviewAssignment| Assigns an authorized reviewer.
-GovernanceCase| Represents a governance matter.
-AppealRecord| Represents a formal appeal where supported.
+**Concepts:** `ReportDefinition`, `ReportRequest`, `ReportProjection`, `ReportExecution`, `ReportResultReference`, `DataSourceReference`
 
-15.3 Invariants
+Reports identify sources and freshness, require authorization, minimize sensitive data and are reconcilable. They never replace authoritative records or serve as authorization decisions.
 
-- Administrative actions require explicit authorization.
-- Policy versions must preserve historical context.
-- Review assignments must identify the applicable scope.
-- Administrative actions must be auditable.
-- Platform administration must not automatically grant domain expertise.
-- Governance decisions must preserve relevant evidence and reasons.
-- Appeals must follow the approved governance policy.
+## 20. Privacy
 
-15.4 Important events
+**Concepts:** `PrivacyRequest`, `PrivacyRequestSubject`, `PrivacyOperation`, `DomainProcessingTask`, `LegalHoldReference`, `PrivacyOutcome`
 
-- "GovernancePolicyPublished"
-- "ReviewAssigned"
-- "GovernanceCaseOpened"
-- "AdministrativeActionRecorded"
-- "GovernanceDecisionIssued"
+Each domain processes the records it owns. Rules and states are in architecture §14.
 
----
+## 21. Unresolved
 
-16. Audit and Reporting Domain
-
-16.1 Purpose
-
-Audit and Reporting provides traceable records of security-sensitive, governance-relevant, and operational events.
-
-16.2 Core concepts
-
-Concept| Responsibility
-AuditEvent| Records a significant system or business action.
-AuditActor| Identifies the actor responsible for an action.
-AuditTarget| Identifies the affected resource.
-AuditContext| Records relevant contextual information.
-ReportDefinition| Defines an authorized report.
-ReportExecution| Records report generation and access.
-
-16.3 Invariants
-
-- Audit records must identify the event, actor, target, and time where applicable.
-- Audit history must not be silently overwritten.
-- Sensitive information must not be unnecessarily copied into audit records.
-- Access to audit records must be restricted.
-- Reporting must respect data classification and authorization.
-- Retention must follow approved policies and applicable obligations.
-
-16.4 Important events
-
-- "AuditEventRecorded"
-- "ReportGenerated"
-- "ReportAccessed"
-- "AuditRetentionActionCompleted"
-
----
-
-17. Media and Files Domain
-
-17.1 Purpose
-
-Media and Files manages file metadata, storage references, validation, and controlled file access.
-
-17.2 Core concepts
-
-Concept| Responsibility
-FileRecord| Represents a file managed by EngHub.
-FileMetadata| Stores descriptive and technical file information.
-StorageReference| Identifies the underlying storage object.
-FileValidation| Records file validation results.
-FileAccessGrant| Represents authorized file access.
-FileProcessingJob| Records asynchronous processing.
-
-17.3 Invariants
-
-- File metadata and storage references must have stable identifiers.
-- File access must be authorized through the owning application boundary.
-- Uploaded files must be validated before publication or controlled delivery.
-- Untrusted files must not be treated as safe by default.
-- File deletion must respect retention and legal-hold requirements.
-- A storage reference must not expose private storage credentials.
-- File integrity metadata does not establish authorship or ownership.
-
-17.4 Important events
-
-- "FileUploadRequested"
-- "FileUploaded"
-- "FileValidationCompleted"
-- "FileQuarantined"
-- "FilePublished"
-- "FileAccessRevoked"
-- "FileDeletionCompleted"
-
----
-
-18. Cross-Domain Modeling Rules
-
-18.1 Identifier ownership
-
-Each domain generates and owns identifiers for its authoritative records.
-
-Cross-domain references should use stable public identifiers.
-
-A domain must not depend on another domain's private database identifiers or internal persistence representation.
-
-18.2 Domain references
-
-Examples:
-
-Record| References
-OrganizationMembership| UserAccount, Organization
-Course| EducationalProvider, TaxonomyVersion
-CourseVersion| Course, CompetencyFrameworkVersion
-Enrollment| UserAccount, LearningOffering
-AssessmentSubmission| AssessmentVersion, UserAccount
-EvidenceRecord| UserAccount, CompetencyClaim
-VerificationDecision| CompetencyClaim, AssessorAuthorization
-Credential| CredentialSubject, CredentialIssuer
-ProfessionalProfile| UserAccount
-Opportunity| OpportunityPublisher
-CommunityMembership| UserAccount, Community
-SearchDocument| Authoritative resource identifier
-
-These references do not transfer ownership.
-
-18.3 Authorization context
-
-Authorization decisions may require:
-
-- Caller identity.
-- Organization membership.
-- Resource ownership.
-- Resource visibility.
-- Assigned roles.
-- Resource attributes.
-- Requested action.
-- Relevant discipline or assessment scope.
-- Current resource status.
-
-Authorization must be evaluated using trusted server-side information.
-
-18.4 Version references
-
-Historical records must retain references to the exact versions used.
-
-This applies to:
-
-- Published courses.
-- Learning paths.
-- Competency frameworks.
-- Assessments.
-- Rubrics.
-- Governance policies.
-- Credentials and their definitions.
-
-Published definitions must not be silently modified in place.
-
----
-
-19. Domain Events and Integration
-
-19.1 Event ownership
-
-The domain that owns a state transition is responsible for publishing its corresponding domain or integration event.
-
-Consumers must not assume that event delivery occurs exactly once.
-
-19.2 Event design
-
-An integration event should contain:
-
-- Event identifier.
-- Event type.
-- Event schema version.
-- Occurrence timestamp.
-- Source domain.
-- Aggregate or resource identifier.
-- Correlation identifier.
-- Relevant business data.
-- Trace or causation metadata where appropriate.
-
-Events must not expose unnecessary personal or confidential information.
-
-19.3 Delivery requirements
-
-Integration infrastructure must support:
-
-- Durable event publication.
-- Retry and recovery.
-- Idempotent consumers.
-- Duplicate detection.
-- Dead-letter handling.
-- Event schema evolution.
-- Observability and correlation.
-
-A transactional outbox is a proposed approach for reliable publication. Its implementation requires a separate architecture decision.
-
-19.4 Event consumption
-
-Consumers must:
-
-1. Validate the event schema.
-2. Verify the event's identity and source.
-3. Check whether the event has already been processed.
-4. Apply the required operation.
-5. Record processing outcome.
-6. Handle retryable and non-retryable failures appropriately.
-
----
-
-20. Key Domain Workflows
-
-20.1 Learning and competency verification
-
-sequenceDiagram
-    participant Learner
-    participant Learning as Learning Delivery
-    participant Education as Education and Content
-    participant Assessment as Assessment and Verification
-    participant Credentials
-
-    Learner->>Learning: Enroll
-    Learning->>Education: Resolve published content version
-    Education-->>Learning: Content version reference
-    Learner->>Learning: Complete learning activities
-    Learning-->>Learner: Record progress
-
-    Learner->>Assessment: Submit assessment and evidence
-    Assessment->>Assessment: Validate evidence
-    Assessment->>Assessment: Evaluate submission
-    Assessment-->>Learner: Verification outcome
-
-    opt Credential eligibility satisfied
-        Assessment->>Credentials: Request credential issuance
-        Credentials-->>Learner: Credential issued
-    end
-
-Course completion and competency verification remain separate outcomes.
-
-20.2 Educational content publication
-
-sequenceDiagram
-    participant Provider
-    participant Education as Education and Content
-    participant Governance as Administration and Governance
-    participant Discovery as Discovery and Search
-
-    Provider->>Education: Create or update content
-    Education->>Education: Validate ownership and metadata
-    Education->>Governance: Request review
-    Governance->>Governance: Evaluate governance requirements
-
-    alt Approved
-        Governance-->>Education: Approval for exact version
-        Education->>Education: Publish immutable version
-        Education->>Discovery: Publish catalog integration event
-        Discovery->>Discovery: Update search projection
-    else Rejected
-        Governance-->>Education: Rejection with reasons
-    end
-
-20.3 Opportunity publication
-
-sequenceDiagram
-    participant Publisher
-    participant Economic as Economic Participation
-    participant Governance as Administration and Governance
-    participant Discovery as Discovery and Search
-    participant User
-
-    Publisher->>Economic: Submit opportunity
-    Economic->>Economic: Validate publisher and terms
-    Economic->>Governance: Request moderation where required
-
-    alt Approved
-        Governance-->>Economic: Publication approval
-        Economic->>Economic: Publish opportunity
-        Economic->>Discovery: Publish integration event
-        User->>Discovery: Search opportunities
-        Discovery-->>User: Authorized results
-    else Rejected
-        Governance-->>Economic: Rejection with reasons
-    end
-
-These workflows are logical examples. Detailed application contracts and exception handling require separate design work.
-
----
-
-21. Data and Consistency Boundaries
-
-21.1 Aggregate boundaries
-
-Aggregates should protect business invariants rather than mirror database tables or user-interface screens.
-
-The proposed initial aggregate candidates include:
-
-Domain| Aggregate candidate| Primary consistency responsibility
-Identity| UserAccount| Account lifecycle and identity state.
-Organizations| Organization| Organizational lifecycle.
-Organizations| Membership| Membership state and transitions.
-Taxonomy| CompetencyFramework| Framework version and publication rules.
-Education| Course| Course definition and lifecycle.
-Education| CourseVersion| Published content immutability.
-Learning| Enrollment| Learner participation lifecycle.
-Assessment| AssessmentDefinition| Assessment version and publication.
-Assessment| VerificationDecision| Decision history and state transitions.
-Credentials| Credential| Credential lifecycle and revocation.
-Professional| ProfessionalProfile| Profile ownership and visibility.
-Economic| Opportunity| Publication and availability lifecycle.
-Community| Community| Community governance and lifecycle.
-Notifications| Notification| Notification and delivery lifecycle.
-Media| FileRecord| File validation and availability state.
-
-These are modeling candidates, not final implementation commitments. Aggregate boundaries must be validated against transactional requirements and expected concurrency.
-
-21.2 Transaction boundaries
-
-A transaction should normally remain within one domain's aggregate or explicitly defined consistency boundary.
-
-Cross-domain workflows should use application orchestration and reliable integration events rather than shared database transactions.
-
-21.3 Eventual consistency
-
-The following capabilities may use derived or eventually consistent data:
-
-- Unified search.
-- Reporting projections.
-- Notification delivery.
-- Catalog discovery projections.
-- Analytics.
-- External integration synchronization.
-
-The owning domain remains authoritative.
-
-21.4 Data lifecycle
-
-Each domain must define:
-
-- Creation and ownership.
-- Modification and versioning.
-- Visibility and access.
-- Retention.
-- Archival.
-- Deletion.
-- Legal holds where applicable.
-- Audit requirements.
-
-Evidence, credentials, educational records, and financial or commercial records may require different retention policies.
-
----
-
-22. Security, Privacy, and Governance Constraints
-
-22.1 Domain-level authorization
-
-Every domain must enforce its own resource-level authorization requirements.
-
-Shared authorization infrastructure provides policy evaluation capabilities but does not remove domain responsibility for defining access rules.
-
-22.2 Sensitive data
-
-Domains must classify information according to its sensitivity.
-
-Examples include:
-
-- Authentication and security information.
-- Personal profile information.
-- Private learning records.
-- Assessment submissions.
-- Competency evidence.
-- Organizational records.
-- Confidential research and project materials.
-- Commercial opportunity information.
-- Moderation and governance cases.
-
-22.3 Data disclosure
-
-Public visibility must be an explicit domain decision.
-
-Private evidence, internal review records, confidential organizational data, and restricted community contributions must not become public through derived projections.
-
-22.4 Intellectual property
-
-Domains that handle educational content, portfolios, projects, research, or community contributions must preserve applicable ownership, attribution, license, and confidentiality constraints.
-
----
-
-23. Open Domain Decisions
-
-The following decisions remain unresolved.
-
-ID| Decision| Affected domains
-DM-001| Exact initial discipline and competency framework selection.| Taxonomy, Education, Assessment.
-DM-002| Organization tenancy and resource isolation strategy.| Identity, Organizations, all resource-owning domains.
-DM-003| Assessor qualification, authorization, and governance model.| Assessment, Governance.
-DM-004| Communication model: asynchronous, integrated messaging, or hybrid.| Community, Notifications, Professional Development.
-DM-005| Detailed evidence provenance and retention policy.| Assessment, Credentials, Media, Audit.
-DM-006| Initial opportunity engagement lifecycle.| Economic Participation.
-DM-007| Moderation authority and escalation model.| Community, Economic Participation, Governance.
-DM-008| Domain module and package dependency enforcement.| All domains.
-DM-009| Aggregate boundaries and database schema ownership.| All domains.
-DM-010| Transactional outbox and background processing implementation.| All event-producing domains.
-DM-011| Initial credential interoperability requirements.| Credentials, Assessment.
-DM-012| File validation, scanning, and quarantine workflow.| Media, Education, Assessment, Community.
-
-Unresolved decisions must remain explicit. They must not be silently converted into implementation assumptions.
-
----
-
-24. Domain Modeling Validation
-
-The domain model is ready for approval when:
-
-- Every domain has a clear responsibility.
-- Authoritative data ownership is explicit.
-- Cross-domain references use stable public identifiers.
-- Domain invariants are documented.
-- Aggregate boundaries are sufficiently clear for implementation design.
-- Historical version references are preserved.
-- Authorization responsibilities are defined.
-- Cross-domain interactions use explicit contracts.
-- Event publication and consumption rules are understood.
-- Sensitive data and intellectual property boundaries are addressed.
-- Open decisions have owners and resolution plans.
-- The model is consistent with approved product scope.
-
----
-
-25. Implementation Readiness Gate
-
-A domain may proceed to detailed module design when:
-
-1. Its product requirements are accepted.
-2. Its initial-release scope is approved.
-3. Its ownership boundary is agreed.
-4. Its core entities and value objects are identified.
-5. Its invariants and lifecycle transitions are documented.
-6. Its aggregate and transaction boundaries are reviewed.
-7. Its authorization and data classification requirements are defined.
-8. Its public interfaces and integration contracts are documented.
-9. Its negative and regression test scenarios are identified.
-10. Its unresolved decisions are tracked.
-
-A completed domain model does not independently authorize implementation.
-
----
-
-26. References
-
-- "EngHub repository" (https://github.com/hetfs/enghub)
-- "../../README.md"
-- "../product/product-vision.md"
-- "../product/product-requirements.md"
-- "../product/scope.md"
-- "./system-architecture.md"
-- "Open Badges 3.0" (https://www.imsglobal.org/spec/ob/v3p0/)
-- "W3C Verifiable Credentials Data Model 2.0" (https://www.w3.org/TR/vc-data-model-2.0/)
-
----
-
-27. Document Control
-
-Attribute| Value
-Document owner| EngHub Architecture Team
-Document status| Draft for review
-Document version| 1.0.0
-Approval authority| Project owner
-Approval status| Pending
-Last updated| 2026-12-26
-
-Change history
-
-Version| Change
-1.0.0| Initial domain model covering domain ownership, core concepts, invariants, events, workflows, consistency boundaries, and open decisions.
-
-End of document.
+- Aggregate boundaries and lifecycle transitions
+- Enrollment, progress and completion rules
+- Assessment methods, rubrics, evidence policy and competency frameworks
+- Credential, professional, economic, community and reporting requirements
+- Classification identifiers and mappings
+- Permission matrix, event schemas, workflow policies and validation checks
+- Privacy jurisdictions, retention and request intake owner
+- Whether Platform domains consuming Business data complies with ADR-P02
+- Ownership and aggregate for community membership
+- Whether `Pending` replaces the earlier `PendingFile` label
