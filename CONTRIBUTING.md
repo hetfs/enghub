@@ -1,109 +1,87 @@
 # Contributing to EngHub
 
-Thank you for your interest in contributing to EngHub.
+EngHub is developed by HETFS LTD. Eligible software is licensed under [Apache-2.0](LICENSE) unless a file or component states otherwise.
 
-EngHub is developed by HETFS LTD and is distributed under the Apache License, Version 2.0, unless a component or file explicitly states otherwise.
+Read the [Software Licensing and Dependency Policy](docs/architecture/software-licensing-and-dependency-policy.md) before contributing.
 
-Before contributing, review:
+## 1. Contributor Responsibilities
 
-- [LICENSE](LICENSE)
-- [DCO](DCO)
-- [Software Licensing and Dependency Policy](docs/engineering/software-licensing-and-dependency-policy.md)
+By submitting a contribution, you certify that:
 
-## 1. Contribution requirements
+- You have the legal right to submit it under the applicable project license.
+- You have identified all third-party material and verified that it may be used and distributed.
+- You comply with the [Developer Certificate of Origin 1.1](https://developercertificate.org/) (DCO).
 
-By submitting a contribution, you confirm that:
+You retain copyright in your original contributions unless a separate written agreement says otherwise. No Contributor License Agreement (CLA) is required.
 
-- You have the legal right to submit the contribution.
-- You have identified any third-party code, assets, or materials included in it.
-- You have not knowingly introduced materials whose licensing terms conflict with the project.
-- You agree to license your contribution under Apache-2.0, subject to the applicable ownership and licensing rights.
-- You comply with the Developer Certificate of Origin (DCO).
+**Sponsored work:** Get authorization before submitting work owned or restricted by an employer or other organization. A DCO sign-off does not override employment, confidentiality, intellectual property or other contractual obligations.
 
-Contributors retain copyright in their original contributions. Submission does not automatically transfer copyright ownership to HETFS LTD.
+## 2. Sign Your Commits
 
-## 2. Developer Certificate of Origin
+Every non-merge commit in a pull request needs a `Signed-off-by` trailer matching the author's or committer's identity.
 
-EngHub uses **DCO version 1.1**. It does not require a Contributor License Agreement (CLA).
-
-Every non-merge commit submitted through a pull request must include a valid `Signed-off-by` trailer matching the commit author's or committer's identity.
-
-Use Git's `-s` option when creating commits:
-
-```bash
+```sh
+git config user.name "Your Name"
+git config user.email "you@example.com"
 git commit -s -m "feat: add learning resource management"
 ```
 
-This adds a trailer similar to:
+To sign existing unpublished commits:
 
-```text
-Signed-off-by: Contributor Name <contributor@example.com>
-```
-
-The sign-off is a certification under the DCO. It is not a cryptographic signature. Configure Git with the identity you intend to use:
-
-```bash
-git config user.name "Your Name"
-git config user.email "you@example.com"
-```
-
-For existing commits that have not been pushed, amend the latest commit with:
-
-```bash
+```sh
+# Latest commit
 git commit --amend -s
+
+# All your commits since main
+git rebase --signoff main
 ```
 
-For multiple unpublished commits, amend or recreate each affected commit so every non-merge commit has its own sign-off.
+Do not sign off on behalf of another person. A sign-off is not a cryptographic signature. It is checked manually during review.
 
-Do not add a sign-off on behalf of another person.
+## 3. Third-Party Material
 
-## 3. Organization-sponsored contributions
+Verify the origin and permitted use of any third-party code, documentation or assets. Document:
 
-If you contribute code or other material as part of your employment or under an agreement with another organization, ensure that you have authorization to submit it under the project's licensing terms.
+- Name, version and source
+- Copyright holder, if known
+- License or usage terms
+- Attribution, redistribution and other obligations
 
-A DCO sign-off does not override an employer's intellectual property rights or other contractual obligations.
+Third-party material keeps its original license. For dependencies, follow [Dependency Licensing](docs/architecture/software-licensing-and-dependency-policy.md#3-dependency-licensing).
 
-## 4. Third-party code and assets
+## 4. Source-File Notices
 
-Do not copy third-party code, documentation, images, datasets, fonts, or other assets into EngHub without verifying their origin and permitted use.
+Add copyright and SPDX notices to new original source files. See [Copyright and Source-File Notices](docs/architecture/software-licensing-and-dependency-policy.md#2-copyright-and-source-file-notices) for ownership rules and header examples.
 
-When introducing third-party material, provide:
+## 5. Submit a Pull Request
 
-- The material's name and version, where applicable.
-- Its original source.
-- Its copyright holder, if known.
-- Its license identifier or documented usage terms.
-- Any required attribution, notices, or redistribution conditions.
+Submit all contributions through GitHub pull requests. Before opening one:
 
-Follow the [Software Licensing and Dependency Policy](docs/engineering/software-licensing-and-dependency-policy.md) when adding or updating dependencies.
+- [ ] The change addresses the intended issue or requirement.
+- [ ] The implementation is tested.
+- [ ] Every non-merge commit is signed off.
+- [ ] New source files have the correct notices.
+- [ ] Third-party material and dependency changes are reviewed and documented.
+- [ ] Relevant documentation is updated.
+- [ ] Secrets, private information and unrelated generated files are removed.
+- [ ] The description explains the changes and their impact.
 
-## 5. Source-file notices
+Maintainers review correctness, maintainability, security, licensing and alignment with EngHub's architecture and standards. Automated checks do not replace this review.
 
-Original EngHub source files must include appropriate copyright and SPDX license notices.
+## 6. Questions and Exceptions
 
-Use the following identifiers for HETFS LTD-owned source files:
+If ownership, licensing, attribution or compatibility is unclear, the material must not be introduced or merged until an authorized HETFS LTD maintainer reviews it.
 
-```text
-SPDX-FileCopyrightText: 2026 HETFS LTD
-SPDX-License-Identifier: Apache-2.0
-```
+An exception must be documented with:
 
-Do not replace existing contributor copyright notices. Do not apply HETFS LTD copyright notices to third-party or generated files without establishing the relevant rights.
+- The affected material or dependency
+- Justification, scope and conditions
+- The authorized maintainer's approval
 
-## 6. Pull request checklist
+An exception applies only to its stated scope. See [Exceptions](docs/architecture/software-licensing-and-dependency-policy.md#42-exceptions).
 
-Before opening a pull request, confirm that:
+## Resources
 
-- [ ] The change has been tested appropriately.
-- [ ] Every non-merge commit includes a valid DCO sign-off.
-- [ ] New original source files contain the required SPDX notices.
-- [ ] Third-party code and assets have documented provenance and licensing.
-- [ ] Dependency changes comply with the dependency licensing policy.
-- [ ] Documentation reflects any relevant behavior or policy changes.
-- [ ] No secrets, credentials, private data, or unrelated generated files are included.
-
-## 7. Questions and exceptions
-
-If ownership, licensing, attribution, or compatibility is unclear, do not merge the affected material until a maintainer has reviewed it.
-
-Exceptions must be documented and approved by an authorized HETFS LTD maintainer. An exception for one dependency or contribution does not establish a general policy exception.
+- [EngHub Repository](https://github.com/hetfs/enghub)
+- [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+- [SPDX License List](https://spdx.org/licenses/)
