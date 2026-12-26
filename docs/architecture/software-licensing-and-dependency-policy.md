@@ -1,14 +1,16 @@
-# Software Licensing and Dependency Policy
+Software Licensing and Dependency Policy
 
-## 1. Purpose
+1. Purpose
 
 This document defines how EngHub identifies, licenses, reviews, and distributes software and third-party dependencies.
 
-It implements the decisions recorded in [ADR-LIC-001: EngHub Software Licensing](../decisions/ADR-LIC-001-software-licensing.md).
+It implements the decisions recorded in "ADR-LIC-001: EngHub Software Licensing" (../decisions/ADR-LIC-001-software-licensing.md).
 
-The default license for eligible EngHub software is the Apache License, Version 2.0 (`Apache-2.0`).
+The default license for eligible EngHub software is the Apache License, Version 2.0 ("Apache-2.0").
 
-## 2. Scope
+This document defines policy requirements. It does not imply that automated scanning, CI enforcement, or release reporting is currently implemented.
+
+2. Scope
 
 This policy applies to:
 
@@ -21,30 +23,26 @@ This policy applies to:
 
 This policy does not establish licensing terms for educational content, assessments, learner submissions, personal information, third-party datasets, or HETFS LTD and EngHub trademarks. Those materials require separate governance.
 
-## 3. Ownership and source-file notices
+3. Ownership and Source-File Notices
 
-### 3.1. HETFS LTD-owned source files
+3.1. HETFS LTD-owned source files
 
 Original source files owned by HETFS LTD must identify the copyright holder and license.
 
 Use these SPDX identifiers:
 
-```text
 SPDX-FileCopyrightText: 2026 HETFS LTD
 SPDX-License-Identifier: Apache-2.0
-```
 
 The copyright year must reflect the applicable year of creation or modification. Preserve valid historical copyright notices.
 
-### 3.2. Contributor-owned files
+3.2. Contributor-owned files
 
 Contributors retain copyright in their original contributions unless a separate written agreement establishes otherwise.
 
-A contributor's copyright notice must not be replaced with a HETFS LTD notice merely because the contribution is included in EngHub.
+A contributor's copyright notice must not be replaced with a HETFS LTD notice merely because the contribution is included in EngHub. The project may identify multiple copyright holders where appropriate.
 
-The project may identify multiple copyright holders where appropriate.
-
-### 3.3. Third-party and generated files
+3.3. Third-party and generated files
 
 Do not apply HETFS LTD copyright or Apache-2.0 notices to:
 
@@ -56,63 +54,52 @@ Do not apply HETFS LTD copyright or Apache-2.0 notices to:
 
 Preserve the original notices and required attribution for these materials.
 
-### 3.4. File-header examples
+3.4. File-header examples
 
 Python:
 
-```python
 # SPDX-FileCopyrightText: 2026 HETFS LTD
 # SPDX-License-Identifier: Apache-2.0
-```
 
 TypeScript and JavaScript:
 
-```typescript
 // SPDX-FileCopyrightText: 2026 HETFS LTD
 // SPDX-License-Identifier: Apache-2.0
-```
 
 CSS:
 
-```css
 /* SPDX-FileCopyrightText: 2026 HETFS LTD */
 /* SPDX-License-Identifier: Apache-2.0 */
-```
 
 Shell:
 
-```bash
 # SPDX-FileCopyrightText: 2026 HETFS LTD
 # SPDX-License-Identifier: Apache-2.0
-```
 
-Use the comment syntax appropriate to the file format.
+Use the comment syntax appropriate to the file format. These examples are templates, not a requirement to add notices to documentation or unrelated file types.
 
-## 4. Dependency licensing policy
+4. Dependency Licensing Policy
 
 Every direct and transitive dependency must have an identifiable license or documented legal basis for use.
 
-Review dependencies before adding, upgrading, replacing, or redistributing them.
+Review dependencies before adding, upgrading, replacing, or redistributing them. Do not infer permission from public availability, a package registry listing, or the absence of an explicit prohibition.
 
-### 4.1. License classifications
+4.1. License classifications
 
-The following classifications define the project's default review requirements.
-
-| Classification | Examples | Default decision |
-| --- | --- | --- |
-| Permissive | Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, Zlib | Allowed after license and notice review |
-| File-level or weak copyleft | MPL-2.0, EPL-2.0, LGPL variants | Requires compatibility and distribution review |
-| Strong copyleft | GPL variants | Requires explicit legal and distribution review |
-| Network copyleft | AGPL variants | Not approved by default; requires explicit approval |
-| Source-available or restricted | SSPL, BSL variants | Not approved by default; requires explicit approval |
-| Proprietary or commercial | Vendor-specific terms | Requires explicit approval and documented rights |
-| Unknown or unlicensed | `NOASSERTION`, `NONE`, missing or conflicting metadata | Block pending investigation |
+Classification| Examples| Default decision
+Permissive| Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, Zlib| Allowed after license and notice review
+File-level or weak copyleft| MPL-2.0, EPL-2.0, LGPL variants| Requires compatibility and distribution review
+Strong copyleft| GPL variants| Requires explicit legal and distribution review
+Network copyleft| AGPL variants| Not approved by default; requires explicit approval
+Source-available or restricted| SSPL, BSL variants| Not approved by default; requires explicit approval
+Proprietary or commercial| Vendor-specific terms| Requires explicit approval and documented rights
+Unknown or unlicensed| "NOASSERTION", "NONE", missing or conflicting metadata| Block pending investigation
 
 These classifications are review defaults, not a substitute for examining the actual license text, version, exceptions, linking model, distribution model, and applicable law.
 
 A dependency must not be approved solely because a scanner reports a familiar SPDX identifier.
 
-### 4.2. Permissive dependencies
+4.2. Permissive dependencies
 
 Permissive dependencies may be accepted after maintainers verify:
 
@@ -121,7 +108,7 @@ Permissive dependencies may be accepted after maintainers verify:
 - Required license text is included in distributions.
 - The dependency does not introduce incompatible additional terms.
 
-### 4.3. Copyleft dependencies
+4.3. Copyleft dependencies
 
 Dependencies under MPL, EPL, LGPL, GPL, or AGPL require a documented compatibility review.
 
@@ -136,19 +123,19 @@ The review must consider:
 
 Do not merge an unapproved copyleft dependency.
 
-### 4.4. Restricted and proprietary dependencies
+4.4. Restricted and proprietary dependencies
 
 SSPL, BSL, proprietary, and other source-available or restricted licenses are not approved by default.
 
 A maintainer must obtain the required approval and document the applicable commercial and distribution rights before adoption.
 
-### 4.5. Unknown, missing, or conflicting licenses
+4.5. Unknown, missing, or conflicting licenses
 
 A dependency with missing, unknown, ambiguous, or conflicting license information must be blocked pending investigation.
 
-Do not infer permission from public availability, a package registry listing, or the absence of an explicit prohibition.
+Do not assume that a dependency is permitted because its source code or package is publicly accessible.
 
-## 5. Dependency review records
+5. Dependency Review Records
 
 A dependency review must record, at minimum:
 
@@ -157,7 +144,7 @@ A dependency review must record, at minimum:
 - Direct or transitive status.
 - Package source or registry.
 - Declared license.
-- Detected license and evidence.
+- Detected license and supporting evidence, where available.
 - Whether the dependency is modified.
 - Distribution and usage context.
 - Required notices and obligations.
@@ -165,87 +152,89 @@ A dependency review must record, at minimum:
 
 Any approved exception must also record its rationale, scope, conditions, approval, and review date.
 
-## 6. Automated verification
+6. Verification and Tooling Status
 
-EngHub uses automated checks to support licensing compliance.
+6.1. Source-file verification policy
 
-### 6.1. Source-file verification
+Eligible original source files must carry the appropriate copyright and SPDX notices described in Section 3.
 
-The repository checks tracked source files for:
+Automated source-file verification is not currently an active repository control. The previous custom source-license checker and licensing workflow have been removed from the active project configuration.
 
-- `SPDX-FileCopyrightText`.
-- `SPDX-License-Identifier: Apache-2.0`.
+The project is deferring REUSE tooling adoption and license-metadata remediation. This policy therefore does not claim that source-file notices are automatically scanned or enforced.
 
-Third-party and generated files must be excluded through an explicit, reviewable exception mechanism rather than silently misidentified as HETFS LTD-owned source.
+If the project revisits automated verification, maintainers must first agree on the required scope, exclusions, exception format, maintenance burden, and validation criteria.
 
-### 6.2. Dependency analysis
+6.2. Dependency analysis
 
-EngHub uses the [OSS Review Toolkit (ORT)](https://oss-review-toolkit.org/) to:
+Dependency analysis is a policy requirement for release and dependency review, but automated analysis is not currently active in repository CI.
 
-- Identify supported package managers and dependencies.
-- Analyze dependency metadata.
-- Scan and identify license information.
-- Evaluate configured policy rules.
-- Generate software bills of materials (SBOMs) and reports.
+OSS Review Toolkit (ORT) is documented as a candidate tool for dependency inventory, license analysis, policy evaluation, and reporting. ORT adoption, project-specific configuration, and automated enforcement have not been implemented or validated. A successful default scanner run must not be treated as proof of policy compliance.
 
-ORT findings must be reviewed. A generated report is not, by itself, proof of legal compatibility.
+Any future tooling decision must include validation against the project's actual manifests and lockfiles, documented handling of unsupported ecosystems, and review of false positives and false negatives.
 
-The project must maintain an ORT configuration that implements the dependency classifications in this policy. Until that configuration is established and validated, maintainers must not interpret a successful default ORT run as proof that every dependency meets EngHub's policy.
+6.3. Pull request review
 
-### 6.3. Pull request enforcement
+Until automated checks are implemented and validated, maintainers must review licensing changes manually.
 
-Pull requests must pass the source-file notice check and DCO verification.
+Pull request review must consider:
 
-When dependency manifests or lockfiles are present, dependency analysis must run. Policy violations must block the relevant check until resolved or covered by a documented and approved exception.
+- Ownership and provenance of new source files and assets.
+- Required source-file notices.
+- New, upgraded, or replaced dependencies.
+- License compatibility and redistribution obligations.
+- Required third-party notices and attribution.
+- DCO sign-offs on all non-merge commits, as required by the contribution policy.
 
-## 7. Software bills of materials
+This is a manual review requirement, not a claim that a CI workflow currently enforces these checks.
 
-Before a release, maintainers must generate and review an SBOM for the distributed software.
+7. Software Bills of Materials
 
-The project should produce:
+Before a release, maintainers should generate and review an SBOM for the distributed software when the project's dependency inventory and release process support it.
+
+Preferred formats are:
 
 - SPDX SBOM.
 - CycloneDX SBOM.
 
-The release review must verify dependency identity, versions, license information, and required notices.
+The release review should verify dependency identity, versions, license information, and required notices. SBOM generation, review, and artifact retention are not currently automated repository controls.
 
-SBOMs and dependency reports should be retained as release artifacts.
+8. License and Notice Distribution
 
-## 8. License and notice distribution
-
-The root `LICENSE` file must contain the complete, unmodified Apache License, Version 2.0 text.
+The root "LICENSE" file must contain the complete, unmodified Apache License, Version 2.0 text.
 
 Preserve third-party license texts, copyright notices, and attributions as required by their licenses.
 
-A root `NOTICE` file must be added when required by Apache-2.0 or when project distributions need to preserve applicable attribution information.
+Add a root "NOTICE" file when required by Apache-2.0 or when project distributions need to preserve applicable attribution information.
 
-Do not create a `NOTICE` file merely to restate the project's license or introduce restrictions inconsistent with Apache-2.0.
+Do not create a "NOTICE" file merely to restate the project's license or introduce restrictions inconsistent with Apache-2.0.
 
-## 9. Contribution requirements
+9. Contribution Requirements
 
-EngHub uses Developer Certificate of Origin version 1.1.
-
-Every non-merge commit submitted through a pull request must include a valid `Signed-off-by` trailer.
+EngHub uses Developer Certificate of Origin version 1.1. Every non-merge commit submitted through a pull request must include a valid "Signed-off-by" trailer matching the commit author's or committer's identity.
 
 The project does not require a CLA at this stage.
 
+The DCO requirement is currently checked manually. Automated DCO enforcement is not configured in the repository.
+
 See:
 
-- [DCO](../../DCO)
-- [Contributing](../../CONTRIBUTING.md)
+- "Developer Certificate of Origin 1.1" (https://developercertificate.org/)
+- "Contributing to EngHub" (../../CONTRIBUTING.md)
+- "ADR-LIC-001: EngHub Software Licensing" (../decisions/ADR-LIC-001-software-licensing.md)
 
-## 10. Governance and exceptions
+10. Governance and Exceptions
 
-HETFS LTD maintainers are responsible for reviewing dependency licensing and enforcing this policy.
+HETFS LTD maintainers are responsible for reviewing dependency licensing and applying this policy.
 
 An exception must be explicit, documented, scoped to the relevant package and version, and approved by an authorized maintainer.
 
-A material change to the default license policy requires a new or superseding architecture decision record.
+A material change to the default software license or contribution licensing mechanism requires a new or superseding architecture decision record.
 
-## 11. References
+11. References
 
-- [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [SPDX License List](https://spdx.org/licenses/)
-- [SPDX specifications](https://spdx.github.io/spdx-spec/)
-- [OSS Review Toolkit](https://oss-review-toolkit.org/)
-- [Developer Certificate of Origin](https://developercertificate.org/)
+- "Apache License 2.0" (https://www.apache.org/licenses/LICENSE-2.0)
+- "Applying the Apache License" (https://www.apache.org/legal/apply-license)
+- "SPDX License List" (https://spdx.org/licenses/)
+- "SPDX specifications" (https://spdx.github.io/spdx-spec/)
+- "Developer Certificate of Origin 1.1" (https://developercertificate.org/)
+- "OSS Review Toolkit" (https://oss-review-toolkit.org/)
