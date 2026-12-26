@@ -1,6 +1,6 @@
 EngHub Architecture Validation and Foundational Test Strategy
 
-Document version: 1.0.0
+Document version: 1.1.0
 Document status: Draft for review
 Approval status: Pending
 Document owner: EngHub Engineering Team
@@ -11,791 +11,509 @@ Last updated: 2026-12-26
 
 ---
 
-1. Introduction
+1. Purpose and Authority
 
 1.1 Purpose
 
-This document defines the validation strategy and foundational testing requirements for EngHub.
+This document defines how EngHub validates its proposed architecture and establishes evidence that foundational engineering constraints are understood, testable, and enforceable.
 
-It establishes the checks required to determine whether the proposed product architecture, domain model, repository structure, engineering standards, and technology direction are sufficiently consistent and testable to support application implementation.
+It provides:
 
-The strategy covers:
+- A structured architecture review process.
+- A validation matrix linked to authoritative project documents.
+- Foundational architecture fitness requirements.
+- Test planning and evidence requirements.
+- A process for identifying and resolving architectural findings.
+- Acceptance criteria for Milestone 05.
 
-- Architecture consistency and completeness.
-- Domain boundary and ownership validation.
-- Dependency direction and module isolation.
-- Cross-domain integration contracts.
-- Data ownership and consistency.
-- Authorization and privacy boundaries.
-- Versioning and evidence provenance.
-- Foundational automated testing.
-- Architecture decision validation.
-- Milestone acceptance and implementation readiness.
+1.2 Authority
 
-1.2 Objectives
+This document does not replace or redefine:
 
-The objectives are to:
+- "docs/architecture/system-architecture.md"
+- "docs/architecture/domain-model.md"
+- "docs/engineering/engineering-standards.md"
+- "docs/engineering/technology-stack.md"
+- "docs/engineering/repository-structure-and-tooling.md"
 
-1. Identify architectural contradictions before implementation.
-2. Validate that domain responsibilities and ownership boundaries are explicit.
-3. Define enforceable rules for module dependencies.
-4. Establish a repeatable architecture validation process.
-5. Define foundational tests that protect architectural constraints.
-6. Identify risks that require technical experiments or further decisions.
-7. Establish measurable acceptance criteria for Milestone 05.
+The system architecture defines system-level constraints. The domain model defines domain ownership, invariants, and interactions. Engineering standards define implementation and testing expectations.
+
+This document defines how those requirements are reviewed and validated.
+
+Where a contradiction exists, it must be recorded and resolved through the appropriate document owner and approval process. This document must not silently override an authoritative architecture or engineering decision.
 
 1.3 Scope
 
-This document defines the validation approach and test strategy.
+This milestone covers:
 
-It does not:
+- Architectural consistency.
+- Domain ownership and dependency boundaries.
+- Cross-domain integration principles.
+- Security and privacy constraints.
+- Data integrity and versioning.
+- Foundational test requirements.
+- Architecture fitness validation.
+- Technical experiments where evidence is insufficient.
+- Milestone acceptance and implementation readiness.
 
-- Implement the EngHub application.
-- Approve unresolved architecture decisions.
-- Finalize the technology stack.
-- Select a specific architecture-testing library.
-- Define every domain's complete unit-test suite.
-- Authorize production infrastructure or deployment.
-- Replace product requirements, architecture documentation, or engineering standards.
-
-1.4 Related documentation
-
-Document| Responsibility
-"README.md"| Project overview and development roadmap
-"docs/product/product-vision.md"| Product direction and long-term objectives
-"docs/product/product-requirements.md"| Functional and non-functional requirements
-"docs/product/scope.md"| Proposed release boundaries
-"docs/architecture/system-architecture.md"| Logical architecture and system boundaries
-"docs/architecture/domain-model.md"| Domain ownership, concepts, and invariants
-"docs/engineering/technology-stack.md"| Proposed technology selections
-"docs/engineering/engineering-standards.md"| Engineering practices and quality expectations
-"docs/engineering/repository-structure-and-tooling.md"| Repository organization and development tooling
-"docs/decisions/"| Approved and proposed architecture decisions
-
-This document complements these specifications. It does not override them.
+It does not authorize application implementation, finalize technology selections, or approve unresolved architecture decisions.
 
 ---
 
-2. Validation Principles
+2. Validation Baseline
 
-2.1 Validate before implementation
+The following documents form the validation baseline.
 
-Architectural assumptions must be examined before application code depends on them.
+Document| Validation responsibility
+"docs/product/product-requirements.md"| Requirement traceability and acceptance criteria
+"docs/product/scope.md"| Initial-release boundaries and deferred capabilities
+"docs/architecture/system-architecture.md"| System architecture and architectural constraints
+"docs/architecture/domain-model.md"| Domain ownership, invariants, and integration contracts
+"docs/engineering/engineering-standards.md"| Engineering practices, testing, and quality gates
+"docs/engineering/technology-stack.md"| Technology constraints and pending selections
+"docs/engineering/repository-structure-and-tooling.md"| Repository boundaries and proposed development tooling
 
-A design that cannot be explained, tested, or enforced is not ready to become an implementation constraint.
+2.1 Baseline approval requirement
 
-2.2 Evidence-based validation
+The source documents must have an explicit approval state before they can be treated as mandatory implementation baselines.
 
-Every validation result must be supported by observable evidence.
+Until approval:
 
-Acceptable evidence includes:
+- Their contents are proposed architectural and engineering constraints.
+- Validation findings must distinguish document inconsistencies from implementation defects.
+- No proposed technology or tool may be treated as selected.
+- Unresolved decisions must remain visible.
+- Application implementation remains subject to the existing engineering implementation gate.
 
-- Document and requirement references.
-- Architecture diagrams.
-- Domain ownership matrices.
-- Dependency rules.
-- Automated test results.
+2.2 Traceability
+
+Every material validation finding must reference at least one source:
+
+- Product requirement.
+- Scope decision.
+- Architecture section.
+- Domain invariant.
+- Engineering standard.
+- Architecture Decision Record.
+
+A finding without an identifiable source must be classified as a proposed improvement or an unresolved design question rather than a confirmed violation.
+
+---
+
+3. Architecture Validation Framework
+
+3.1 Validation dimensions
+
+Dimension| Validation objective
+Product alignment| Architecture supports the approved product direction and release boundaries.
+Architectural consistency| Architecture documents describe compatible responsibilities and constraints.
+Domain integrity| Domain ownership and invariants remain explicit.
+Dependency integrity| Module boundaries and dependency direction are enforceable.
+Integration integrity| Cross-domain operations have defined contracts and failure behavior.
+Security and privacy| Protected resources and sensitive information have appropriate controls.
+Data integrity| Authoritative ownership, versioning, and historical records are preserved.
+Testability| Critical behavior can be verified through repeatable tests.
+Operational feasibility| Reliability and operational responsibilities are understood.
+
+3.2 Validation methods
+
+Use the following methods where appropriate:
+
+- Document consistency review.
+- Domain ownership review.
+- Architecture diagram inspection.
+- Dependency analysis.
+- Static analysis.
+- Automated architecture fitness tests.
+- Contract validation.
+- Security scenario review.
 - Technical experiments.
-- Security and privacy reviews.
-- Recorded architecture decisions.
+- Test execution.
+- Senior engineering review.
 
-An untested assumption must not be reported as a verified property.
+A validation result must include supporting evidence. A documented intention is not proof that an implementation constraint is enforced.
 
-2.3 Independent validation dimensions
+3.3 Architecture validation matrix
 
-Architecture validation must distinguish:
-
-- Consistency: Documents and decisions do not contradict one another.
-- Completeness: Required responsibilities and boundaries are defined.
-- Enforceability: Important constraints can be checked or protected.
-- Testability: Expected behavior and failure conditions can be verified.
-- Operational feasibility: The proposed design can be operated within known constraints.
-
-Passing one dimension does not imply that the others have passed.
-
-2.4 Proportional validation
-
-Validation effort must reflect the risk and complexity of the capability.
-
-Security, identity, authorization, competency verification, evidence, and organizational governance require stronger validation than low-risk presentation functionality.
-
-2.5 No premature infrastructure
-
-Architecture validation must not introduce distributed systems, additional databases, microservices, or operational dependencies without demonstrated justification.
-
-The initial target remains a modular monolith.
+Area| Primary source| Required validation evidence
+Product and release alignment| Product requirements and scope| Traceability and scope review
+System boundaries| System architecture| Reviewed context and component views
+Domain ownership| Domain model| Ownership and responsibility review
+Module dependencies| System architecture and engineering standards| Dependency rules and enforcement approach
+Aggregate and transaction boundaries| Domain model and engineering standards| Reviewed consistency boundaries
+Integration events| Domain model and system architecture| Event contract and failure-handling review
+Authorization| System architecture and domain model| Access-control scenarios
+Data lifecycle| Domain model and engineering standards| Ownership, retention, and versioning review
+Discovery| System architecture and domain model| Permission-aware retrieval scenarios
+File access| Domain model and system architecture| File authorization and validation scenarios
+Observability| System architecture and engineering standards| Operational requirements review
+Repository structure| Repository structure and tooling| Directory ownership and dependency review
 
 ---
 
-3. Architecture Validation Model
+4. Foundational Architecture Fitness Requirements
 
-3.1 Validation layers
+The following requirements must be validated against the existing architecture rather than redefined here.
 
-EngHub architecture validation is organized into six layers.
-
-Layer| Validation responsibility
-Product alignment| Requirements, scope, journeys, and product boundaries
-System architecture| Layers, system boundaries, integrations, and quality attributes
-Domain architecture| Ownership, invariants, aggregates, and domain relationships
-Repository architecture| Directory responsibilities and dependency organization
-Security and governance| Identity, authorization, privacy, audit, and ownership
-Operational architecture| Configuration, observability, reliability, and recovery expectations
-
-Each layer must be reviewed independently and then assessed for consistency with the others.
-
-3.2 Product alignment checks
-
-Verify that:
-
-- Every implemented capability can be traced to an accepted requirement or authorized maintenance task.
-- Initial-release capabilities are distinguished from long-term product capabilities.
-- Product pillars remain consistent across product and architecture documents.
-- Learning completion is not represented as independent competency verification.
-- Professional development and commercial workflows retain separate responsibilities.
-- Community functionality remains aligned with EngHub's integrated ecosystem direction.
-- Deferred capabilities are not treated as initial implementation commitments.
-
-3.3 System architecture checks
-
-Verify that:
-
-- The modular monolith remains the initial application architecture.
-- Logical modules have explicit responsibilities.
-- Application, domain, infrastructure, and experience concerns are separated.
-- Domain rules do not depend on delivery frameworks or infrastructure vendors.
-- Cross-domain interactions use defined contracts.
-- Derived projections are not treated as authoritative records.
-- Search does not bypass resource authorization.
-- External systems remain authoritative for the services and records they own.
-- Distributed deployment is not introduced without a documented justification.
-
-3.4 Domain architecture checks
+4.1 Domain ownership
 
 Verify that:
 
 - Each authoritative business capability has one owning domain.
-- Every domain has a documented responsibility and boundary.
-- Domain concepts have consistent meanings.
-- Cross-domain references use stable identifiers and public contracts.
-- Aggregates protect documented business invariants.
-- Domain events represent meaningful state transitions.
-- Integration events have explicit consumer-facing contracts.
-- Historical records retain the versions of definitions used at the time.
+- Cross-domain operations use approved public interfaces.
+- Other domains do not directly modify authoritative records.
+- Derived projections are not treated as authoritative data.
+- Cross-domain references use stable public identifiers.
+- Domain-specific authorization requirements remain with the owning domain.
 
-3.5 Repository architecture checks
+The domain ownership matrix in "docs/architecture/domain-model.md" is the authoritative reference.
+
+4.2 Dependency integrity
 
 Verify that:
 
-- Repository directories have explicit responsibilities.
-- Application code is separated from documentation and infrastructure.
-- Shared packages contain genuinely shared contracts or functionality.
-- Domain modules do not bypass their public interfaces.
-- Tests are located and organized consistently.
-- Configuration and environment-specific values are handled safely.
-- Future directories are not created without an established need.
+- Modules have explicit responsibilities.
+- Private module implementations are not imported externally.
+- Cross-module operations use approved interfaces.
+- Direct cross-domain database writes are prohibited.
+- Circular dependencies are rejected.
+- Domain rules do not depend on infrastructure-specific implementations.
 
-The proposed repository structure remains a target design until approved.
+The implementation mechanism remains subject to the approved technology stack and repository tooling.
 
----
+4.3 Cross-domain integration
 
-4. Domain Boundary Validation
+Verify that integration contracts define, where applicable:
 
-4.1 Ownership matrix
+- Event identity and schema version.
+- Owning domain and resource identifier.
+- Correlation information.
+- Authorization context.
+- Idempotency expectations.
+- Retry and recovery behavior.
+- Failure classification.
+- Observability requirements.
 
-The following ownership assignments must be preserved.
+Consumers must tolerate duplicate and out-of-order delivery.
 
-Domain| Authoritative responsibility
-Identity and Access| Accounts, authentication identities, sessions, and shared authorization infrastructure
-Organizations| Organizational records, membership, and organization roles
-Taxonomy and Competencies| Classification, competency definitions, and framework versions
-Education and Content| Educational definitions, content governance, ownership, and publication
-Learning Delivery| Enrollment, learning access, and learner progress
-Assessment and Verification| Assessment execution, evidence evaluation, and competency decisions
-Credentials| Credential issuance, lifecycle, and verification
-Professional Development| Professional identity, portfolios, mentorship, and career development
-Economic Participation| Opportunity publication and authorized economic workflows
-Community and Knowledge| Communities, discussions, collaboration, and knowledge contributions
-Discovery and Search| Search indexes, discovery projections, and retrieval
-Notifications| Notification preferences and delivery
-Administration and Governance| Platform policies and administrative workflows
-Audit and Reporting| Audit records and authorized reporting
-Media and Files| File metadata, storage references, and controlled file access
+The transactional outbox remains a proposed approach in the domain model. This document does not approve its implementation.
 
-4.2 Ownership validation rules
+4.4 Security and privacy
 
-A domain must not:
-
-1. Directly mutate another domain's authoritative records.
-2. Expose private persistence models as public contracts.
-3. Take ownership of another domain's lifecycle rules.
-4. Duplicate authoritative data without a defined synchronization strategy.
-5. Treat a derived projection as the source of truth.
-6. Use an authorization role as proof of professional qualification.
-
-4.3 Cross-domain reference validation
-
-For each cross-domain relationship, identify:
-
-- Owning domain.
-- Referenced resource.
-- Stable identifier.
-- Allowed operations.
-- Authorization responsibility.
-- Data consistency expectation.
-- Event or application contract.
-- Failure-handling behavior.
-
-A reference to another domain's resource does not grant permission to read or modify it.
-
-4.4 Domain invariant validation
-
-Each domain must document its critical invariants.
-
-Examples include:
-
-- A revoked session cannot authorize subsequent protected operations.
-- Organization membership must reference an existing organization and account.
-- Published competency framework versions remain immutable.
-- Published educational content versions remain immutable.
-- Enrollment and course publication are separate lifecycles.
-- Course completion does not independently establish verified competency.
-- Evidence must retain provenance and evaluation context.
-- Credential revocation must preserve historical issuance information.
-- Opportunity visibility must respect publisher and platform governance policies.
-- Search results must not disclose inaccessible resources.
-
-The domain owner is responsible for ensuring that each invariant has a corresponding implementation-level validation strategy.
-
----
-
-5. Dependency and Module Isolation Validation
-
-5.1 Dependency direction
-
-The proposed dependency direction is:
-
-1. Experience components invoke application interfaces.
-2. Application services coordinate domain operations.
-3. Domain logic owns business rules and invariants.
-4. Infrastructure implements required technical interfaces.
-5. Infrastructure details must not become domain dependencies.
-
-The exact implementation mechanism depends on the approved technology stack.
-
-5.2 Module isolation rules
-
-The following constraints must be enforced:
-
-- A module may use its own internal implementation.
-- A module may consume another module's approved public interface.
-- A module must not import another module's private implementation.
-- A module must not query another module's private tables.
-- Shared packages must not become dumping grounds for domain-specific logic.
-- Circular domain dependencies must be rejected.
-- Infrastructure adapters must remain replaceable behind appropriate interfaces.
-
-5.3 Dependency validation scenarios
-
-Scenario| Expected result
-Module uses its own domain service| Allowed
-Module calls another module's public application interface| Allowed
-Module imports another module's private repository| Rejected
-Module directly modifies another module's records| Rejected
-Two modules form a circular dependency| Rejected
-Shared contract contains a stable public identifier| Allowed
-Shared package contains unrelated business rules| Rejected
-Domain logic imports a database vendor implementation| Rejected
-
-5.4 Validation methods
-
-Use a combination of:
-
-- Static dependency analysis.
-- Import-boundary tests.
-- Architecture fitness functions.
-- Code review.
-- Module ownership checks.
-- Automated repository checks.
-
-The specific tools remain subject to technology and tooling approval.
-
----
-
-6. Cross-Domain Integration Validation
-
-6.1 Integration contracts
-
-Every cross-domain operation must define:
-
-- Contract owner.
-- Operation or event name.
-- Request and response structure, where applicable.
-- Required authorization context.
-- Input validation rules.
-- Expected consistency behavior.
-- Error and retry behavior.
-- Idempotency requirements.
-- Versioning policy.
-
-6.2 Integration rules
-
-1. Use synchronous application interfaces when an immediate result is required and the workflow is appropriately bounded.
-2. Use asynchronous integration when work can be completed independently.
-3. Do not introduce a message broker solely to create an appearance of architectural sophistication.
-4. Persist integration events reliably when losing an event would create inconsistent business state.
-5. Make retryable operations safe against duplicate effects.
-6. Define behavior for unavailable consumers and external providers.
-7. Preserve the authority of the domain that owns the affected record.
-
-6.3 Foundational integration scenarios
-
-Scenario| Expected validation
-Course publication| Learning Delivery must not grant access to an unpublished course
-Enrollment| Enrollment must reference an eligible course version
-Assessment submission| Submission must reference the correct assessment definition
-Competency verification| A decision must reference authorized evaluation and evidence
-Credential issuance| Issuance must reference a valid qualifying decision
-Portfolio publication| Visibility must respect ownership and disclosure permissions
-Opportunity discovery| Search must respect opportunity visibility and moderation state
-Community access| Membership and resource permissions must be enforced
-File access| File retrieval must be authorized through the owning application boundary
-Notification delivery| Delivery failure must not silently reverse the originating business transaction
-
-These are architecture-level scenarios. Detailed business acceptance criteria remain in the relevant product and domain specifications.
-
----
-
-7. Security and Privacy Validation
-
-7.1 Identity and authorization
-
-Validate that:
-
-- Authentication and authorization are separate concerns.
-- Protected operations perform server-side authorization.
-- Authorization considers the resource, operation, principal, and applicable scope.
-- Organization membership does not automatically grant unrestricted organizational access.
-- Role assignments have explicit scopes.
-- Administrative permissions are limited and auditable.
-- Revoked sessions and credentials cannot authorize protected operations.
-
-7.2 Object-level authorization
-
-Tests must verify that a user cannot access or modify another user's private resources by changing an identifier.
-
-Test cases must include:
-
-- Unauthenticated access.
-- Authenticated but unauthorized access.
-- Access by an unrelated organization member.
-- Access by a member with insufficient scope.
-- Access after membership revocation.
-- Access after resource visibility changes.
-- Access through a search result or cached projection.
-
-7.3 Privacy and disclosure
-
-Validate that:
-
-- Private information is not exposed through public profiles.
-- Assessment records are not exposed through public credential verification.
-- Evidence visibility follows explicit ownership and authorization rules.
-- Personal data is collected for defined purposes.
-- Retention and deletion policies are documented.
-- Sensitive administrative actions are auditable.
-- Search indexes and notification payloads do not leak restricted information.
-
-7.4 Security test categories
-
-Category| Required test focus
-Authentication| Invalid credentials, expired sessions, revoked sessions
-Authorization| Role, scope, ownership, and resource-level access
-Input validation| Malformed, missing, oversized, and unexpected input
-Data exposure| Private fields, restricted records, and error responses
-File handling| Unauthorized access, invalid metadata, and upload constraints
-Session management| Expiration, revocation, and concurrent session behavior
-Audit| Required event creation and protected audit records
-Abuse resistance| Repeated requests, enumeration, and rate-limit behavior where applicable
-
-Security testing must not rely solely on user-interface restrictions.
-
----
-
-8. Versioning, Evidence, and Data Integrity Validation
-
-8.1 Versioned definitions
-
-Verify that published versions of the following remain immutable:
-
-- Educational content.
-- Competency frameworks.
-- Assessments.
-- Evaluation rubrics.
-- Governance policies where historical decisions depend on them.
-
-Historical learner and assessment records must reference the exact versions used.
-
-8.2 Evidence integrity
-
-Evidence records must preserve, where applicable:
-
-- Evidence identifier.
-- Owner or submitting principal.
-- Source and provenance.
-- Submission timestamp.
-- Artifact reference.
-- Content version or integrity metadata.
-- Evaluation context.
-- Reviewer or evaluator identity.
-- Decision history.
-
-A cryptographic hash can detect content changes. It cannot independently establish authorship, authenticity, or competency.
-
-8.3 Credential integrity
-
-Validate that:
-
-- Credential issuance requires an eligible basis.
-- Credential identifiers are stable and unique.
-- Revocation does not erase historical issuance.
-- Expiration is distinguishable from revocation.
-- Public verification exposes only approved information.
-- External credential standards do not replace EngHub's own authorization and verification rules.
-
----
-
-9. Foundational Automated Test Strategy
-
-9.1 Testing objectives
-
-Foundational tests must protect the architecture and establish reliable validation practices before feature implementation.
-
-They should detect:
-
-- Invalid dependency direction.
-- Broken module boundaries.
-- Unauthorized cross-domain access.
-- Incorrect state transitions.
-- Duplicate side effects.
-- Data ownership violations.
-- Inconsistent version references.
-- Permission leakage.
-- Regression in shared infrastructure.
-
-9.2 Test layers
-
-Test layer| Purpose
-Static checks| Detect formatting, type, dependency, and structural problems
-Unit tests| Validate isolated domain rules and functions
-Module integration tests| Validate a module with its persistence and application interfaces
-Contract tests| Validate public interfaces and event compatibility
-Architecture tests| Enforce module boundaries and dependency rules
-Security tests| Validate authentication, authorization, and data protection
-End-to-end tests| Validate critical user journeys across application boundaries
-Regression tests| Preserve previously verified behavior
-
-The final test frameworks and commands depend on the approved technology stack.
-
-9.3 Minimum foundational test suites
-
-A. Repository integrity
-
-Validate:
-
-- Required configuration files exist.
-- Ignore rules exclude local secrets and generated artifacts.
-- Documentation links and references are valid.
-- Repository structure follows approved ownership rules.
-- No accidental credentials or sensitive configuration are committed.
-
-B. Module boundaries
-
-Validate:
-
-- Module imports follow approved dependency direction.
-- Private module interfaces are not imported externally.
-- Circular dependencies are absent.
-- Shared contracts remain independent of private implementation details.
-
-C. Domain invariants
-
-Validate representative invariants from Identity, Organizations, Taxonomy, Education, Learning, Assessment, Credentials, and other critical domains.
-
-Tests must include valid transitions, invalid transitions, missing values, duplicate operations, and unexpected states.
-
-D. Authorization foundations
-
-Validate:
+Validate the authorization scenarios already defined in the system architecture, including:
 
 - Anonymous and authenticated access.
 - Resource ownership.
-- Organization-scoped permissions.
-- Role and permission boundaries.
-- Revocation and deactivation.
-- Object-level access.
-- Restricted data disclosure.
+- Cross-organization access.
+- Role and scope restrictions.
+- Assessor qualification and discipline scope.
+- Administrative privileges.
+- Public, private, unlisted, and restricted visibility.
+- Search result and direct-resource access.
+- File and media access.
+- Revoked or stale permissions.
 
-E. Integration foundations
+Also verify that restricted assessment evidence, personal information, and confidential organizational data cannot leak through search projections, notifications, logs, or public credential verification.
 
-Validate:
+4.5 Data integrity and versioning
 
-- Contract input and output.
-- Invalid and missing payload fields.
-- Duplicate event delivery.
-- Retry behavior.
-- Consumer failure.
-- Version compatibility.
-- Idempotent operations.
+Verify that:
 
-F. Data integrity
+- Authoritative records have one owning domain.
+- Published definitions preserve immutable versions.
+- Historical learner and assessment records reference the exact versions used.
+- Evidence provenance and evaluation history are preserved.
+- Credential lifecycle changes remain traceable.
+- Data retention and deletion respect approved policies.
+- Transaction boundaries protect domain-owned invariants.
 
-Validate:
+A hash may support integrity checking but does not establish authorship, authenticity, or competency.
 
-- Unique identifiers and required relationships.
-- Foreign-key and ownership constraints.
-- Version references.
-- Transaction rollback.
-- Concurrent state changes.
-- Historical record preservation.
+---
 
-G. Operational foundations
+5. Foundational Test Strategy
 
-Validate:
+5.1 Testing authority
 
-- Required configuration is checked at startup.
-- Missing required configuration produces a clear failure.
-- Secrets are not exposed in logs.
-- Health checks distinguish application availability from dependency availability.
-- Structured logs contain useful correlation information without exposing sensitive data.
+The required test categories and test-quality rules are defined in section 11 of "docs/engineering/engineering-standards.md".
 
-9.4 Test data strategy
+The testing and architecture validation requirements in section 14 of "docs/architecture/system-architecture.md" provide the system-level validation context.
 
-Test data must be deterministic and isolated.
+This document maps those requirements to the evidence expected during Milestone 05.
 
-Use:
+5.2 Test coverage matrix
 
-- Explicit fixtures or factories.
-- Unique identifiers where practical.
-- Controlled clocks for time-sensitive behavior.
-- Isolated database state.
-- Clearly defined user and organization roles.
-- Representative valid and invalid domain records.
+Test category| Foundational validation objective
+Unit| Validate isolated domain and application behavior.
+Domain invariant| Protect ownership, lifecycle, and state-transition rules.
+Application service| Validate use-case orchestration.
+API| Validate request, response, and authorization behavior.
+Module integration| Validate module behavior with its persistence and infrastructure adapters.
+Contract| Validate public interfaces and event compatibility.
+End-to-end| Validate critical cross-domain user journeys.
+Security| Validate authentication, authorization, and protected data boundaries.
+Performance| Validate behavior against approved workload models.
+Accessibility| Validate applicable interface and content requirements.
+Migration| Validate schema changes and data preservation.
+Recovery| Validate backup, restore, retry, and failure recovery behavior.
+Regression| Prevent previously corrected defects from returning.
 
-Avoid tests that depend on production data, external services, or execution order.
+Not every test category must be implemented during Milestone 05. The milestone must establish which tests are required, how they will be implemented, and what evidence will demonstrate compliance.
 
-9.5 Negative and regression testing
+5.3 Foundational negative scenarios
 
-Tests must extend beyond successful operations.
+The validation plan must account for:
 
-At minimum, consider:
-
-- Missing required fields.
-- Null and empty values.
-- Invalid identifiers.
-- Duplicate submissions.
-- Duplicate event delivery.
+- Missing required values.
+- Null and empty inputs.
+- Invalid formats and identifiers.
+- Duplicate requests and submissions.
 - Invalid state transitions.
 - Unauthorized resource access.
-- Expired or revoked sessions.
-- Stale versions.
+- Cross-organization access.
+- Expired and revoked sessions or records.
+- Stale permissions.
 - Concurrent updates.
-- External service timeouts.
-- Partial integration failures.
-- Unexpected enum or status values.
+- Duplicate event delivery.
+- Out-of-order integration events.
+- External provider failures.
+- Partial workflow failures.
+- Invalid file metadata and content.
+- Historical version mismatches.
+- Search-index lag and stale projections.
 
-Every confirmed defect that can recur should receive a regression test at the appropriate layer.
+5.4 Test data requirements
+
+Test data must be:
+
+- Intentional and reproducible.
+- Isolated from production data.
+- Independent of hidden developer environment state.
+- Suitable for testing different roles, organizations, and visibility levels.
+- Capable of representing invalid and unexpected states.
+- Deterministic for time-sensitive workflows where practical.
+
+5.5 Test failure policy
+
+Required tests must block acceptance when they fail unless an approved exception applies.
+
+Flaky tests must be investigated and corrected rather than routinely ignored or retried until they pass.
+
+Aggregate code coverage must not replace explicit tests for critical domain invariants, authorization boundaries, and high-risk workflows.
 
 ---
 
-10. Technical Experiments and Unresolved Risks
+6. Technical Experiments
 
-10.1 Purpose
+6.1 Experiment criteria
 
-Some architectural properties cannot be established through documentation review alone.
+A technical experiment is required when a material architectural assumption cannot be established through document review or existing evidence.
 
-Where a significant assumption remains uncertain, use a small, isolated technical experiment.
+Each experiment must record:
 
-An experiment must define:
-
-- The assumption being tested.
-- The question to answer.
-- The minimum prototype or measurement.
+- Experiment identifier.
+- Architectural assumption.
+- Question being investigated.
+- Minimum experiment scope.
 - Expected evidence.
 - Success and failure criteria.
-- Findings and consequences.
-- Whether an architecture decision must change.
+- Findings.
+- Architectural consequences.
+- Required ADR or documentation changes.
 
-10.2 Candidate experiments
+Experiments must remain isolated and must not become production implementation by default.
 
-ID| Experiment| Question
-EXP-001| Module boundary prototype| Can the proposed modular monolith enforce private module boundaries?
-EXP-002| Authorization prototype| Can resource- and organization-scoped authorization be enforced consistently?
-EXP-003| Event reliability prototype| Can integration events be persisted and delivered without losing committed state?
-EXP-004| Search authorization prototype| Can discovery projections respect source-resource permissions?
-EXP-005| Evidence versioning prototype| Can historical evaluation records retain immutable evidence and definition references?
-EXP-006| File access prototype| Can object storage be integrated without exposing uncontrolled file access?
+6.2 Candidate experiments
 
-Experiments must not become production features by default.
+ID| Experiment| Validation question
+EXP-001| Module boundary enforcement| Can the selected structure prevent private cross-module dependencies?
+EXP-002| Authorization enforcement| Can resource ownership and organizational scope be enforced consistently?
+EXP-003| Reliable event delivery| Can committed state and integration event delivery remain consistent?
+EXP-004| Permission-aware discovery| Can search avoid exposing restricted resources?
+EXP-005| Evidence versioning| Can historical evaluations preserve the exact evidence and definitions used?
+EXP-006| Controlled file access| Can uploaded files be validated and accessed without exposing uncontrolled storage access?
 
-10.3 Risk register
+The experiments are candidates, not mandatory technology selections.
 
-Risk| Impact| Mitigation
-Unclear domain ownership| Cross-domain coupling and inconsistent data| Approve ownership and public contracts
-Unenforceable module boundaries| Architecture erosion| Add automated dependency checks
-Incomplete authorization model| Unauthorized data access| Define policies and object-level tests
-Unreliable integration events| Lost or duplicated business effects| Define transactional delivery and idempotency
-Incomplete versioning| Invalid historical interpretation| Preserve immutable published definitions
-Unclear communication architecture| Rework in community and collaboration| Resolve the communication decision before implementation
-Unmeasured workload assumptions| Inappropriate infrastructure choices| Define workload and performance validation criteria
-Premature tooling selection| Unnecessary complexity| Approve tools against requirements and operational capacity
+6.3 Experiment completion
+
+An experiment is complete when its findings are documented and one of the following is recorded:
+
+- Assumption supported by evidence.
+- Assumption rejected and architecture change required.
+- Assumption remains unresolved and is assigned for further investigation.
+- Experiment deferred with an explicit reason and implementation restriction.
 
 ---
 
-11. Validation Workflow
+7. Architecture Findings and Resolution
 
-11.1 Review sequence
-
-Milestone 05 should follow this sequence:
-
-1. Review the current product requirements and proposed release scope.
-2. Review system architecture and domain model consistency.
-3. Validate domain ownership and cross-domain relationships.
-4. Review the proposed repository structure and engineering standards.
-5. Identify unresolved architectural decisions.
-6. Define architecture fitness functions and foundational test cases.
-7. Run approved static and documentation checks.
-8. Execute technical experiments where necessary.
-9. Record findings, risks, and required corrections.
-10. Conduct a senior engineering review.
-11. Record the milestone outcome.
-
-11.2 Finding classification
+7.1 Finding severity
 
 Severity| Definition| Required response
-Critical| Security, data ownership, or fundamental architectural failure| Must resolve before implementation
-High| Major boundary, consistency, or correctness issue| Must resolve or receive explicit risk acceptance
-Medium| Significant maintainability or operational concern| Resolve or document an approved mitigation
+Critical| Fundamental security, ownership, or architectural failure| Must be resolved before milestone acceptance
+High| Major consistency, dependency, or correctness problem| Must be resolved or receive explicit risk acceptance
+Medium| Significant maintainability or operational concern| Must have a documented mitigation and owner
 Low| Limited improvement or non-blocking inconsistency| Record and prioritize
 
-11.3 Validation evidence
+7.2 Finding record
 
-Maintain a validation record containing:
+Each finding must contain:
 
-- Validation identifier.
-- Architecture area.
-- Requirement or document reference.
-- Validation method.
-- Expected result.
-- Actual result.
-- Evidence location.
-- Finding severity.
-- Remediation owner.
-- Final disposition.
+Attribute| Description
+Finding ID| Stable identifier
+Title| Concise description
+Source| Relevant requirement or document section
+Evidence| Observed inconsistency or test result
+Impact| Architectural, security, operational, or product consequence
+Severity| Critical, High, Medium, or Low
+Owner| Responsible person or team
+Resolution| Agreed correction or mitigation
+Status| Open, In Progress, Resolved, Accepted Risk, or Deferred
+Verification| Evidence that the correction is effective
 
-11.4 Change management
+7.3 Resolution process
 
-When validation identifies a contradiction:
-
-1. Identify the affected documents and decisions.
+1. Identify the affected requirements and documents.
 2. Determine the authoritative source.
-3. Propose the smallest consistent correction.
-4. Review downstream impacts.
-5. Obtain required approval.
-6. Update affected documentation.
-7. Re-run relevant validation checks.
+3. Establish whether the issue is a contradiction, omission, implementation defect, or unresolved decision.
+4. Propose the smallest consistent correction.
+5. Assess downstream impacts.
+6. Obtain required approval.
+7. Update the affected document or implementation.
+8. Re-run relevant validation checks.
+9. Record the final evidence and disposition.
 
-Do not silently change approved requirements or architecture to make tests pass.
+A finding must not be marked resolved merely because its documentation was changed. The correction must be verified.
 
 ---
 
-12. Milestone 05 Acceptance Criteria
+8. Unresolved Decisions and Implementation Restrictions
 
-Milestone 05 is complete only when the following conditions are satisfied.
+The following existing decision identifiers remain authoritative.
 
-12.1 Architecture validation
+Decision| Source| Implementation restriction
+SD-001: Initial disciplines| Product scope| Do not assume the initial discipline set.
+SD-003: Assessor qualification| Product scope| Do not implement unrestricted assessor authority.
+SD-004: Communication model| Product scope and domain model DM-004| Do not assume a messaging or real-time communication architecture.
+SD-005: Moderation authority| Product scope| Do not assume governance ownership or escalation rules.
+SD-006: Initial jurisdiction| Product scope| Do not finalize jurisdiction-dependent retention or compliance behavior.
+SD-007: Capacity and workload| Product scope| Do not treat proposed performance targets as approved acceptance thresholds.
+SD-010: Evidence retention| Product scope and domain model DM-005| Do not finalize evidence deletion and retention behavior.
+DM-008: Module dependency enforcement| Domain model| Do not claim a particular enforcement tool is approved.
+DM-009: Aggregate and schema ownership| Domain model| Do not treat candidate aggregates as final implementation boundaries.
+DM-010: Event delivery mechanism| Domain model| Do not assume a transactional outbox or specific worker technology is selected.
+ARCH-004: PostgreSQL| System architecture| Remains proposed until the technology decision is approved.
 
-- [ ] Product, system, domain, and repository documentation have been reviewed together.
-- [ ] Critical architectural contradictions have been resolved.
-- [ ] Domain ownership responsibilities are explicit.
-- [ ] Cross-domain references and integration boundaries are documented.
-- [ ] Dependency direction and module isolation rules are defined.
-- [ ] Security and privacy boundaries have been reviewed.
-- [ ] Versioning and evidence integrity requirements are documented.
-- [ ] Unresolved decisions have named owners and recorded consequences.
+The remaining decisions must be tracked in their authoritative documents.
 
-12.2 Foundational testing
+Milestone 05 may validate that these decisions are visible, have appropriate owners, and have implementation restrictions. It must not silently resolve them.
 
-- [ ] Foundational test categories and responsibilities are defined.
-- [ ] Architecture boundary tests have an implementation approach.
-- [ ] Critical authorization scenarios are specified.
-- [ ] Data integrity and versioning scenarios are specified.
+---
+
+9. Milestone 05 Acceptance Criteria
+
+Milestone 05 is complete only when all applicable conditions below are satisfied.
+
+9.1 Source baseline
+
+- [ ] Product requirements and initial-release scope have explicit review outcomes.
+- [ ] System architecture has an explicit review outcome.
+- [ ] Domain model has an explicit review outcome.
+- [ ] Engineering standards have an explicit review outcome.
+- [ ] Technology and tooling decisions are accurately classified as approved, proposed, or open.
+- [ ] Cross-document contradictions have been recorded and resolved or formally accepted.
+
+9.2 Architecture validation
+
+- [ ] Domain ownership is consistent across the architecture and domain model.
+- [ ] Dependency direction is explicit.
+- [ ] Cross-domain integration rules are consistent.
+- [ ] Authorization responsibilities are clear.
+- [ ] Data ownership and historical versioning requirements are consistent.
+- [ ] Search and file access boundaries have been reviewed.
+- [ ] Operational and reliability assumptions are documented.
+- [ ] Architecture fitness checks have an implementation approach.
+
+9.3 Foundational test readiness
+
+- [ ] Required test categories are aligned with engineering standards.
+- [ ] Critical domain invariants have identifiable test scenarios.
+- [ ] Authorization and privacy scenarios are specified.
 - [ ] Integration failure and duplicate-delivery scenarios are specified.
 - [ ] Negative and regression testing expectations are documented.
-- [ ] Test data isolation and determinism requirements are established.
+- [ ] Test data isolation and determinism requirements are defined.
+- [ ] Tool-specific implementation remains subject to technology approval.
 
-12.3 Engineering readiness
+9.4 Findings and decisions
 
-- [ ] Required tooling decisions are approved or explicitly deferred.
-- [ ] Validation commands and quality gates are documented.
-- [ ] Technical experiments have documented outcomes or approved deferrals.
-- [ ] Critical and high-severity findings are resolved or explicitly accepted.
-- [ ] A senior engineering review has been completed.
-- [ ] Milestone outcome and implementation readiness are recorded.
+- [ ] Critical findings are resolved.
+- [ ] High-severity findings are resolved or have explicit approved risk acceptance.
+- [ ] Medium- and low-severity findings have documented owners and dispositions.
+- [ ] Unresolved architecture decisions have owners and implementation restrictions.
+- [ ] Required technical experiments have documented outcomes or approved deferrals.
+- [ ] No unresolved finding is hidden by a documentation-only change.
 
-12.4 Exit decision
+9.5 Review outcome
 
-The milestone must receive one of these outcomes:
+The milestone must receive one explicit outcome:
 
 Outcome| Meaning
-Accepted| Validation requirements are satisfied; the next milestone may proceed
-Accepted with conditions| Non-critical conditions have owners and deadlines
-Rework required| Material findings prevent progression
-Blocked| A critical unresolved decision or risk prevents progression
+Accepted| All acceptance criteria are satisfied.
+Accepted with conditions| Remaining non-blocking conditions have approved owners and deadlines.
+Rework required| Material findings prevent acceptance.
+Blocked| A critical unresolved decision, source-document approval, or risk prevents progression.
 
-Acceptance of this document alone does not authorize application implementation.
+Acceptance of Milestone 05 establishes architectural validation readiness. It does not independently authorize implementation of every domain or product capability.
 
----
-
-13. Open Decisions
-
-The following decisions must be resolved or explicitly deferred before the affected implementation work begins.
-
-ID| Decision| Required outcome
-VAL-001| Architecture fitness tooling| Select an enforceable approach for module boundaries
-VAL-002| Test framework baseline| Confirm frameworks after technology stack approval
-VAL-003| Integration event mechanism| Define initial reliable event-delivery approach
-VAL-004| Authorization policy implementation| Define policy ownership and enforcement strategy
-VAL-005| Test database strategy| Define isolated and reproducible database testing
-VAL-006| CI quality gates| Define mandatory automated checks
-VAL-007| Technical experiment ownership| Assign owners and acceptance criteria
-VAL-008| Communication architecture| Resolve or formally defer the outstanding communication model
-VAL-009| Workload validation| Define expected workloads and measurable performance targets
-VAL-010| Architecture review authority| Confirm who can approve architectural exceptions and risk acceptance
-
-A deferred decision must not be interpreted as approval of a particular implementation.
+Individual domains must still satisfy the implementation-readiness gate in "docs/architecture/domain-model.md".
 
 ---
 
-14. Governance and Maintenance
+10. Governance and Maintenance
 
 This document must be reviewed when:
 
 - The system architecture changes materially.
 - Domain ownership changes.
+- Engineering standards change.
 - A new integration mechanism is introduced.
-- Security or privacy requirements change.
-- Foundational testing standards change.
-- The technology stack is approved or materially revised.
-- A recurring defect reveals a missing architectural constraint.
+- A security or privacy requirement changes.
+- Foundational test requirements change.
+- A technical experiment invalidates an architectural assumption.
 
-All exceptions must identify the affected rule, reason, risk, mitigation, approving authority, and review date.
+Changes must preserve traceability to the affected source documents and decisions.
+
+Significant architectural changes require an appropriate Architecture Decision Record.
 
 ---
 
-15. Final Principle
+11. References
 
-EngHub must not move into application implementation merely because its architecture has been documented.
+- "EngHub repository" (https://github.com/hetfs/enghub)
+- "System architecture" (https://github.com/hetfs/enghub/blob/main/docs/architecture/system-architecture.md)
+- "Domain model" (https://github.com/hetfs/enghub/blob/main/docs/architecture/domain-model.md)
+- "Engineering standards" (https://github.com/hetfs/enghub/blob/main/docs/engineering/engineering-standards.md)
+- "Technology stack" (https://github.com/hetfs/enghub/blob/main/docs/engineering/technology-stack.md)
+- "Repository structure and development tooling" (https://github.com/hetfs/enghub/blob/main/docs/engineering/repository-structure-and-tooling.md)
 
-The architecture must be sufficiently consistent to guide implementation, sufficiently explicit to establish ownership, and sufficiently testable to prevent structural and behavioral regression.
+---
 
-Validate the boundaries. Test the invariants. Preserve the evidence. Implement only what has been approved.
+12. Document Control
+
+Attribute| Value
+Document owner| EngHub Engineering Team
+Document status| Draft for review
+Approval status| Pending
+Document version| 1.1.0
+Approval authority| Project owner
+Last updated| 2026-12-26
+Approval date| Pending
+
+12.1 Change history
+
+Version| Change
+1.0.0| Initial architecture validation and foundational test strategy.
+1.1.0| Aligned validation with existing architecture and engineering standards, removed duplicated policy, corrected test coverage, clarified unresolved decisions, and strengthened milestone acceptance requirements.
+
+End of document.
