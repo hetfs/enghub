@@ -2,87 +2,179 @@
 # SPDX-License-Identifier: Apache-2.0
 
 #!/usr/bin/env python3
-"""Verify DCO sign-offs on non-merge commits in a Git revision range."""
+"""Verify SPDX copyright and license notices in tracked source files."""
 
 from __future__ import annotations
 
-import re
 import subprocess
 import sys
+from pathlib import Path
 
-SIGN_OFF_PATTERN = re.compile(r"^Signed-off-by:\s*(.+?)\s*$", re.IGNORECASE)
+REQUIRED_NOTICES = (
+    "SPDX-FileCopyrightText:",
+    "SPDX-License-Identifier: Apache-2.0",
+)
+
+SOURCE_EXTENSIONS = {
+    ".c",
+    ".cc",
+    ".cpp",
+    ".cs",
+    ".css",
+    ".go",
+    ".h",
+    ".hpp",
+    ".java",
+    ".js",
+    ".jsx",
+    ".kt",
+    ".kts",
+    ".php",
+    ".ps1",
+    ".py",
+    ".rb",
+    ".rs",
+    ".scss",
+    ".sh",
+    ".sql",
+    ".swift",
+    ".ts",
+    ".tsx",
+    ".vue",
+}
+
+EXCLUDED_DIRECTORIES = {
+    ".git",
+    ".venv",
+    "build",
+    "dist",
+    "node_modules",
+    "third_party",
+    "vendor",
+}
+
+HEADER_LINE_LIMIT = 40
 
 
-def git(*arguments: str) -> str:
+def run_git(*arguments: str) -> str:
+    """Run Git and return standard output."""
+
     result = subprocess.run(
         ["git", *arguments],
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
+
     return result.stdout
 
 
-def identity(commit: str, format_string: str) -> str:
-    return git("show", "-s", f"--format={format_string}", commit).strip()
+def repository_root() -> Path:
+    """Resolve the repository root."""
+
+    return Path(run_git("rev-parse", "--show-toplevel").strip())
+
+
+def tracked_source_files(root: Path) -> list[Path]:
+    """Return tracked source files that require SPDX notices."""
+
+    tracked_files = run_git("ls-files", "-z").split("\0")
+    source_files = []
+
+    for filename in tracked_files:
+        if not filename:
+            continue
+
+        relative_path = Path(filename)
+
+        if relative_path.suffix.lower() not in SOURCE_EXTENSIONS:
+            continue
+
+        if EXCLUDED_DIRECTORIES.intersection(relative_path.parts):
+            continue
+
+        source_files.append(root / relative_path)
+
+    return sorted(source_files)
+
+
+def missing_notices(source_file: Path) -> list[str]:
+    """Return required SPDX notices missing from the file header."""
+
+    try:
+        with source_file.open(
+            "r",
+            encoding="utf-8",
+            errors="replace",
+        ) as file:
+            header = "".join(
+                file.readline()
+                for _ in range(HEADER_LINE_LIMIT)
+            )
+
+    except OSError as error:
+        return [f"Unable to read file: {error}"]
+
+    return [
+        notice
+        for notice in REQUIRED_NOTICES
+        if notice not in header
+    ]
 
 
 def main() -> int:
-    if len(sys.argv) != 3:
-        print("Usage: check_dco.py BASE_SHA HEAD_SHA")
-        return 2
-
-    base_sha, head_sha = sys.argv[1:3]
+    """Validate SPDX notices in tracked source files."""
 
     try:
-        commits = git(
-            "rev-list",
-            "--no-merges",
-            f"{base_sha}..{head_sha}",
-        ).splitlines()
-
-        if not commits:
-            print("DCO verification passed: no non-merge commits to check.")
-            return 0
-
-        failures: list[str] = []
-
-        for commit in commits:
-            author = identity(commit, "%an <%ae>")
-            committer = identity(commit, "%cn <%ce>")
-            message = git("show", "-s", "--format=%B", commit)
-
-            signoffs = {
-                match.group(1).strip()
-                for line in message.splitlines()
-                if (match := SIGN_OFF_PATTERN.match(line))
-            }
-
-            if author not in signoffs and committer not in signoffs:
-                subject = identity(commit, "%s")
-                failures.append(
-                    f"{commit[:12]} {subject}\n"
-                    f"  Expected: Signed-off-by: {author}\n"
-                    f"  Or:       Signed-off-by: {committer}"
-                )
+        root = repository_root()
+        source_files = tracked_source_files(root)
 
     except (subprocess.CalledProcessError, OSError) as error:
-        print(f"ERROR: Unable to verify DCO sign-offs: {error}")
+        print(f"ERROR: Unable to inspect repository: {error}")
         return 2
 
-    if failures:
-        print("DCO verification failed:\n")
+    if not source_files:
+        print("SPDX verification passed: no tracked source files found.")
+        return 0
 
-        for failure in failures:
-            print(f"- {failure}")
+    failures = []
+
+    for source_file in source_files:
+        missing = missing_notices(source_file)
+
+        if missing:
+            relative_path = source_file.relative_to(root)
+
+            failures.append(
+                (
+                    relative_path,
+                    missing,
+                )
+            )
+
+    if failures:
+        print("SPDX source-file notice verification failed:\n")
+
+        for relative_path, missing in failures:
+            print(f"- {relative_path}")
+
+            for notice in missing:
+                print(f"  Missing: {notice}")
 
         print(
-            "\nEvery non-merge commit must include a Signed-off-by trailer "
-            "matching its author or committer."
+            "\nEvery tracked source file must contain both required "
+            "SPDX notices within its first "
+            f"{HEADER_LINE_LIMIT} lines."
         )
+
         return 1
 
-    print(f"DCO verification passed ({len(commits)} commits checked).")
+    print(
+        "SPDX verification passed: "
+        f"{len(source_files)} tracked source file(s) checked."
+    )
+
     return 0
 
 
