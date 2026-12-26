@@ -15,10 +15,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  source-notices:
-    name: Verify source-file notices
+  reuse-compliance:
+    name: Verify repository licensing (REUSE)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Check out repository
@@ -26,13 +26,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.x"
-
-      - name: Check SPDX notices
-        run: python scripts/check_source_licenses.py
+      - name: Run REUSE compliance check
+        uses: fsfe/reuse-action@v6
 
   dependency-licenses:
     name: Analyze dependency licenses
