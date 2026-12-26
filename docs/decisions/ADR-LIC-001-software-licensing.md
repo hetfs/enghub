@@ -1,207 +1,292 @@
-# Software Licensing and Dependency Policy
+ADR-LIC-001: EngHub Software Licensing
 
-This policy defines how EngHub identifies, reviews, licenses and distributes software and third-party dependencies. It implements [ADR-LIC-001: EngHub Software Licensing](../decisions/ADR-LIC-001-software-licensing.md).
+Attribute| Value
+Status| Accepted
+Decision date| 2026-12-26
+Decision owner| HETFS LTD
+Project| EngHub
+Decision category| Licensing and governance
 
-**Default license:** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (`Apache-2.0`) for eligible EngHub software.
+---
 
-## Implementation Status
+1. Context
 
-| Control | Status |
-|---|---|
-| Manual licensing review in pull requests | Required |
-| Manual DCO check | In place |
-| Automated source-file verification (REUSE) | Deferred |
-| Automated DCO enforcement | Not configured |
-| Automated dependency analysis | Not active in CI |
-| OSS Review Toolkit (ORT) | Candidate, not validated |
-| Automated SBOM generation and retention | Not implemented |
+EngHub is an open engineering and applied-skills platform developed by HETFS LTD. Its intended ecosystem supports collaboration, extensibility, commercial participation and independent development.
 
-## 1. Scope
+EngHub requires a clear software licensing model that:
 
-This policy applies to:
+- Allows individuals and organizations to use the software commercially.
+- Permits modification, redistribution and the creation of derivative works.
+- Supports private modifications and independently operated deployments.
+- Provides clear copyright and patent licensing terms.
+- Establishes predictable obligations for contributors and downstream users.
+- Preserves HETFS LTD's ownership of its trademarks and separately governed assets.
 
-- Original application, backend and frontend code
-- Internal libraries and reusable modules
-- Build, test, deployment and automation code
-- Direct and transitive dependencies
-- Third-party software distributed with EngHub
+The licensing decision must distinguish software from educational content, assessment materials, learner submissions, personal information, third-party resources and other materials that require separate governance.
 
-The following require separate governance:
+The project also requires a contribution model that establishes contributors' authority to submit their work without automatically transferring their copyright to HETFS LTD.
 
-- Educational content and assessments
-- Learner submissions and personal information
-- Third-party datasets
-- HETFS LTD and EngHub trademarks
+2. Decision
 
-## 2. Copyright and Source-File Notices
+EngHub adopts the Apache License, Version 2.0 ("Apache-2.0") as its default license for eligible software.
 
-### 2.1 Ownership
+The approved licensing model is:
 
-- **HETFS LTD files:** Eligible original source files must identify HETFS LTD and the license.
-- **Contributions:** Contributors retain copyright unless a separate written agreement says otherwise. Do not replace their notices. List multiple copyright holders where appropriate.
-- **Third-party material:** Preserve original notices and attribution.
+Property| Decision
+Project model| Open-commercial
+Modification policy| Permissive
+Default software license| Apache License 2.0
+SPDX identifier| "Apache-2.0"
+Copyright holder| HETFS LTD, for software owned by the organization
+Contribution certification| Developer Certificate of Origin (DCO) 1.1
+Contributor License Agreement| Not required at this stage
 
-Do not add HETFS LTD or Apache-2.0 notices to:
+The license applies only to software components for which HETFS LTD has the necessary licensing rights. Contributions and third-party materials remain subject to their applicable copyright ownership and licensing terms.
 
-- Third-party or copied source files
-- Vendored dependencies
-- Generated code with different ownership or licensing
-- Separately licensed assets
+The operational requirements for applying this decision are defined in the "Software Licensing and Dependency Policy" (../architecture/software-licensing-and-dependency-policy.md).
 
-### 2.2 File Headers
+3. Decision Drivers
 
-Use the year of creation or modification and preserve valid historical notices. Use the comment syntax of the file format.
+The decision is based on the following requirements:
 
-**Python and shell**
+1. Commercial freedom: Individuals and organizations can use EngHub in commercial products and services.
+2. Modification freedom: Users can modify the source code and maintain independent derivatives.
+3. Redistribution freedom: Users can redistribute original or modified versions under the license's conditions.
+4. Patent clarity: Apache-2.0 provides an express patent license from contributors, subject to its terms.
+5. Downstream flexibility: Apache-2.0 does not generally require recipients to publish private modifications or license an entire derivative work under Apache-2.0.
+6. Contributor protection: The license defines patent-litigation termination provisions and warranty disclaimers.
+7. Ecosystem compatibility: The license supports commercial adoption, integrations, hosted deployments and independent development.
+8. Contribution transparency: The contribution process should establish contributor certification without requiring an automatic copyright assignment.
 
-```python
-# SPDX-FileCopyrightText: 2026 HETFS LTD
-# SPDX-License-Identifier: Apache-2.0
-```
+4. License Scope
 
-**TypeScript and JavaScript**
+4.1. Covered Materials
 
-```ts
-// SPDX-FileCopyrightText: 2026 HETFS LTD
-// SPDX-License-Identifier: Apache-2.0
-```
+Apache-2.0 is the default license for eligible EngHub software, including:
 
-**CSS**
+- Application source code.
+- Backend services and APIs.
+- Frontend application code.
+- Internal software libraries and reusable modules.
+- Software tooling and automation maintained as part of the project.
+- Software configuration and deployment code where HETFS LTD has the authority to license it.
+- Technical documentation specifically designated as part of the software distribution.
 
-```css
-/* SPDX-FileCopyrightText: 2026 HETFS LTD */
-/* SPDX-License-Identifier: Apache-2.0 */
-```
+Each component must have clear ownership and licensing provenance.
 
-These headers are not required in documentation or unrelated file types.
+4.2. Excluded Materials
 
-## 3. Dependency Licensing
+This decision does not automatically apply Apache-2.0 to:
 
-Every direct and transitive dependency must have an identifiable license or a documented legal basis for use. Review it before adding, upgrading, replacing or redistributing it.
+- Educational courses and learning materials.
+- Instructor resources and teaching materials.
+- Assessment questions, examination materials and answer keys.
+- Learner submissions and portfolios.
+- Institutional resources and restricted learning content.
+- Third-party datasets and external resources.
+- Personal information and user-generated content.
+- HETFS LTD or EngHub trademarks, logos and brand assets.
 
-Public availability, a registry listing or the absence of a prohibition does not grant permission.
+These materials require separate ownership, licensing, access and usage policies. They remain subject to applicable legal, privacy, contractual and institutional obligations.
 
-### 3.1 License Classifications
+4.3. Third-Party Materials
 
-| Classification | Examples | Default decision |
-|---|---|---|
-| Permissive | Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, Zlib | Allowed after license and notice review |
-| File-level or weak copyleft | MPL-2.0, EPL-2.0, LGPL | Compatibility and distribution review |
-| Strong copyleft | GPL | Explicit legal and distribution review |
-| Network copyleft | AGPL | Explicit approval required |
-| Source-available or restricted | SSPL, BSL | Explicit approval required |
-| Proprietary or commercial | Vendor terms | Explicit approval and documented rights |
-| Unknown or unlicensed | `NOASSERTION`, `NONE`, missing or conflicting | Blocked pending investigation |
+Third-party software and resources retain their respective licenses.
 
-These are review defaults. Check the actual license text, version, exceptions, linking model, distribution model and applicable law. A scanner result alone is not approval.
+Their inclusion in EngHub does not automatically relicense them under Apache-2.0.
 
-### 3.2 Review Requirements
+The project must preserve applicable third-party attribution, license notices and distribution obligations.
 
-**Permissive licenses.** Verify that:
+5. Rights Granted
 
-- The declared license matches the distributed package.
-- Required notices and license texts are included.
-- No incompatible additional terms apply.
+Subject to Apache-2.0's terms, recipients may:
 
-**Copyleft licenses (MPL, EPL, LGPL, GPL, AGPL).** Document a compatibility review covering:
+- Use EngHub software for personal, educational, research and commercial purposes.
+- Modify the source code.
+- Create derivative works.
+- Distribute original or modified versions.
+- Integrate EngHub components into commercial products and services.
+- Operate independently hosted or managed deployments.
+- Distribute software in source or object form.
+- Apply additional terms to their own modifications or derivative works while complying with the applicable Apache-2.0 requirements for the original licensed material.
 
-- License version and exceptions
-- Modifications to the dependency
-- Linking, embedding, dynamic loading or separate distribution
-- Source code, notice and network-use obligations
-- Compatibility with the planned deployment and distribution model
+Apache-2.0 does not generally require recipients to publish private modifications or disclose independently developed source code.
 
-Do not merge an unapproved copyleft dependency.
+6. Redistribution Requirements
 
-**Restricted and proprietary licenses.** Before adoption, obtain approval and document the commercial and distribution rights.
+Recipients redistributing EngHub software or derivative works must comply with the applicable Apache-2.0 conditions.
 
-**Unknown or conflicting licenses.** Block the dependency until resolved.
+These include:
 
-## 4. Review Records and Exceptions
+1. Providing a copy of the Apache-2.0 license.
+2. Clearly identifying modified files.
+3. Retaining applicable copyright, patent, trademark and attribution notices.
+4. Preserving applicable attribution notices from a "NOTICE" file when one is included in the distribution.
+5. Complying with the license's other applicable terms and conditions.
 
-### 4.1 Dependency Review Record
+These obligations apply as specified by Apache-2.0. They do not create a general requirement to publish modified source code.
 
-Retain each record with the dependency change or release evidence. Include:
+7. Copyright and Ownership
 
-- Package name and exact version
-- Direct or transitive status
-- Package source or registry
-- Declared license, detected license and evidence where available
-- Modification status
-- Distribution and usage context
-- Required notices and obligations
-- Review outcome and reviewer
+HETFS LTD retains copyright in software it owns and licenses under Apache-2.0.
 
-### 4.2 Exceptions
+Adopting Apache-2.0 does not transfer copyright ownership to recipients.
 
-An authorized maintainer must approve each exception. Record:
+Contributors generally retain copyright in their original contributions unless a separate written agreement establishes otherwise.
 
-- Package and version
-- Rationale, scope and conditions
-- Approval and review date
+A contribution must not be assumed to belong exclusively to HETFS LTD merely because it was submitted to the repository or incorporated into EngHub.
 
-## 5. Pull Request and Release Checks
+Copyright notices must accurately identify the relevant copyright holders. Contributor-owned copyright notices must not be replaced with HETFS LTD notices without an appropriate legal basis.
 
-### 5.1 Pull Request Review
+Third-party and generated materials must retain their applicable ownership and licensing information.
 
-Maintainers must manually check:
+8. Contribution Certification
 
-- [ ] Ownership and provenance of new source files and assets
-- [ ] Required source-file notices
-- [ ] New, upgraded or replaced dependencies
-- [ ] License compatibility and redistribution obligations
-- [ ] Third-party notices and attribution
-- [ ] DCO sign-off on every non-merge commit
+EngHub adopts the Developer Certificate of Origin (DCO), version 1.1, as its contribution certification mechanism.
 
-### 5.2 Software Bill of Materials
+The project does not require a Contributor License Agreement (CLA) at this stage.
 
-Before a release, maintainers should generate and review an [SPDX](https://spdx.github.io/spdx-spec/) or [CycloneDX](https://cyclonedx.org/) SBOM, where the dependency inventory and release process support it.
+Contributors must certify that they have the right to submit their contributions under the project's licensing terms.
 
-Verify:
+Every non-merge commit submitted through a pull request must contain a valid "Signed-off-by" trailer matching the commit author's or committer's identity, as documented in the project's contribution guidelines.
 
-- Dependency names, versions and relationships
-- License information and unresolved findings
-- Required notices and attribution
-- Documented exceptions
+A DCO sign-off:
 
-### 5.3 Future Tooling
+- Certifies the contributor's authority to submit the contribution under the DCO terms.
+- Does not transfer copyright ownership to HETFS LTD.
+- Does not replace an employer's or organization's intellectual property authorization requirements.
+- Does not automatically establish that a contribution is free of third-party licensing obligations.
 
-Before enabling automated verification, agree on its scope, exclusions, exception format, maintenance burden and validation criteria.
+Contributions made on behalf of an employer or another organization require appropriate authorization. Contributors remain responsible for complying with their employment agreements, contractual obligations and organizational policies.
 
-Any tool, including [ORT](https://oss-review-toolkit.org/), must be:
+The implementation and verification of contribution requirements are governed by "CONTRIBUTING.md" (../../CONTRIBUTING.md).
 
-- Validated against the project's manifests and lockfiles
-- Configured with project-specific policy
-- Reviewed for false positives, false negatives and unsupported ecosystems
-- Shown to detect policy violations as intended
+A future decision to introduce a CLA or change the contribution certification mechanism requires a separate governance decision.
 
-A successful default scan does not prove compliance.
+9. Trademark and Brand Governance
 
-## 6. License and Notice Distribution
+Apache-2.0 does not grant general permission to use HETFS LTD or EngHub trademarks, logos or branding.
 
-- The root `LICENSE` file must contain the complete, unmodified Apache-2.0 text.
-- Preserve third-party license texts, copyright notices and attribution.
-- Add a root `NOTICE` file only when required by Apache-2.0 or to preserve attribution.
-- `NOTICE` must not merely restate the license or add inconsistent restrictions.
+The following remain subject to separate brand governance:
 
-## 7. Contributions
+- HETFS LTD name and identity.
+- EngHub name and identity.
+- Official project logos.
+- Product marks and visual identity.
+- Other registered or unregistered brand assets.
 
-Every non-merge commit in a pull request must include a `Signed-off-by` trailer matching the author's or committer's identity, under [Developer Certificate of Origin 1.1](https://developercertificate.org/). No CLA is required at this stage.
+Redistribution rights under Apache-2.0 must not be interpreted as permission to imply official endorsement, affiliation or sponsorship.
 
-See [Contributing to EngHub](../../CONTRIBUTING.md).
+A separate trademark and brand usage policy should define permitted uses.
 
-## 8. Governance
+10. Alternatives Considered
 
-- HETFS LTD maintainers review dependency licensing and apply this policy.
-- Changing the default license or contribution licensing mechanism requires a new or superseding ADR.
-- Changes to classifications, review requirements or compliance tooling must be reflected here and reviewed by the responsible maintainers.
+10.1. MIT License
 
-## References
+Status: Not selected.
 
-- [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-- [Applying the Apache License](https://www.apache.org/legal/apply-license)
-- [SPDX License List](https://spdx.org/licenses/)
-- [SPDX Specifications](https://spdx.github.io/spdx-spec/)
-- [CycloneDX](https://cyclonedx.org/)
-- [Developer Certificate of Origin 1.1](https://developercertificate.org/)
-- [OSS Review Toolkit](https://oss-review-toolkit.org/)
+MIT provides permissive usage, modification and redistribution rights. However, Apache-2.0 provides an express patent license and a more detailed redistribution framework.
+
+10.2. GNU General Public License v3.0
+
+Status: Rejected.
+
+GPL-3.0 introduces reciprocal distribution requirements that do not align with EngHub's intended permissive downstream modification policy.
+
+10.3. GNU Affero General Public License v3.0
+
+Status: Rejected.
+
+AGPL-3.0 introduces source-code disclosure obligations for certain modified versions operated as network services. This does not align with EngHub's intended commercial flexibility and permissive modification policy.
+
+10.4. Proprietary License
+
+Status: Rejected.
+
+A proprietary license would restrict the open-commercial model and the intended freedom to modify and redistribute EngHub.
+
+10.5. Contributor License Agreement
+
+Status: Not selected.
+
+A CLA can establish additional rights and permissions through a separate agreement. However, EngHub does not currently require a copyright assignment or additional licensing grant beyond the contribution certification established by DCO 1.1.
+
+The DCO is the selected mechanism because it provides contributor certification while allowing contributors to retain copyright in their original work.
+
+A CLA may be reconsidered through a separate governance decision if future project requirements justify it.
+
+11. Consequences
+
+11.1. Positive Consequences
+
+- EngHub can be adopted by individuals, educational institutions, startups and enterprises.
+- Commercial organizations can integrate and operate EngHub.
+- Independent developers can create and distribute modified versions.
+- The project has explicit patent licensing terms.
+- Downstream organizations can maintain private modifications.
+- The license supports a broad contributor and integration ecosystem.
+- Contributors retain copyright in their original work unless separately agreed otherwise.
+- DCO provides a documented contribution certification mechanism.
+- The project has a clear distinction between software licensing and separately governed materials.
+
+11.2. Trade-offs
+
+- HETFS LTD cannot prevent compliant redistribution of the software merely because it is commercial.
+- Competitors may independently host or modify EngHub.
+- Copyright and attribution notices must be preserved as required.
+- The organization must maintain clear contribution ownership and licensing processes.
+- Trademark protection and educational content governance require separate policies.
+- Apache-2.0 does not guarantee that all third-party dependencies are compatible.
+- License identification and dependency analysis can produce incomplete or incorrect results and require human review.
+- A permissive license does not prevent third parties from maintaining private modifications.
+
+12. Implementation and Governance
+
+This ADR establishes the licensing decision. It does not claim that every operational control, verification process or automation requirement has been implemented.
+
+The "Software Licensing and Dependency Policy" (../architecture/software-licensing-and-dependency-policy.md) defines the operational requirements, including:
+
+- Copyright and source-file notices.
+- Dependency license classification and review.
+- Third-party attribution and redistribution obligations.
+- Dependency review records and exceptions.
+- Software Bill of Materials (SBOM) expectations.
+- Pull request and release review requirements.
+- Compliance tooling and implementation status.
+
+The repository's actual implementation status must be reported accurately. Proposed, deferred or unvalidated controls must not be described as operational.
+
+HETFS LTD maintainers are responsible for applying this decision and maintaining its supporting policy.
+
+Changes to the default software license or contribution certification mechanism require a new or superseding ADR.
+
+Changes to operational requirements must be reflected in the supporting policy and reviewed by the responsible maintainers.
+
+13. References
+
+- "Apache License, Version 2.0" (https://www.apache.org/licenses/LICENSE-2.0)
+- "Applying the Apache License, Version 2.0" (https://www.apache.org/legal/apply-license)
+- "Apache Licensing and Distribution FAQ" (https://www.apache.org/foundation/license-faq)
+- "SPDX License List" (https://spdx.org/licenses/)
+- "SPDX Specifications" (https://spdx.github.io/spdx-spec/)
+- "Developer Certificate of Origin 1.1" (https://developercertificate.org/)
+- "EngHub Software Licensing and Dependency Policy" (../architecture/software-licensing-and-dependency-policy.md)
+- "Contributing to EngHub" (../../CONTRIBUTING.md)
+
+---
+
+14. Approval Record
+
+Attribute| Value
+Decision| Approved
+Approved by| HETFS LTD
+Approval date| 2026-12-26
+Decision status| Accepted
+Selected license| Apache License 2.0 ("Apache-2.0")
+Copyright holder| HETFS LTD, for organization-owned software
+Contribution mechanism| DCO 1.1
+CLA requirement| Not required at this stage
+Project model| Open-commercial
+Modification policy| Permissive
+
+This ADR is the authoritative record of EngHub's software licensing decision. Any future change to the default software license or contribution licensing mechanism requires a new decision or a formally recorded superseding ADR.
