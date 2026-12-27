@@ -1,292 +1,314 @@
-ADR-LIC-001: EngHub Software Licensing
+ADR-TECH-001: EngHub Language Architecture
 
 Attribute| Value
 Status| Accepted
-Decision date| 2026-12-26
+Decision date| 2026-12-27
 Decision owner| HETFS LTD
 Project| EngHub
-Decision category| Licensing and governance
+Decision category| Technology architecture
 
 ---
 
 1. Context
 
-EngHub is an open engineering and applied-skills platform developed by HETFS LTD. Its intended ecosystem supports collaboration, extensibility, commercial participation and independent development.
+EngHub requires a maintainable application architecture that supports a broad engineering and applied-skills ecosystem.
 
-EngHub requires a clear software licensing model that:
+The platform includes domain capabilities such as identity, organizations, learning, assessments, competencies, credentials, community, professional development, and administration.
 
-- Allows individuals and organizations to use the software commercially.
-- Permits modification, redistribution and the creation of derivative works.
-- Supports private modifications and independently operated deployments.
-- Provides clear copyright and patent licensing terms.
-- Establishes predictable obligations for contributors and downstream users.
-- Preserves HETFS LTD's ownership of its trademarks and separately governed assets.
+The architecture must support:
 
-The licensing decision must distinguish software from educational content, assessment materials, learner submissions, personal information, third-party resources and other materials that require separate governance.
+- Clear ownership of business capabilities and domain rules.
+- Efficient development of the core application.
+- Reliable integration between specialized components.
+- Maintainable APIs and internal contracts.
+- Secure data access and predictable transaction boundaries.
+- Performance-sensitive workloads where evidence justifies specialized implementation.
+- Operational simplicity across development, testing, deployment, and maintenance.
 
-The project also requires a contribution model that establishes contributors' authority to submit their work without automatically transferring their copyright to HETFS LTD.
+Using multiple languages introduces additional build, testing, integration, security, and operational costs. Each language must therefore have a defined responsibility.
 
 2. Decision
 
-EngHub adopts the Apache License, Version 2.0 ("Apache-2.0") as its default license for eligible software.
+EngHub adopts a deliberate Python and Rust architecture.
 
-The approved licensing model is:
+Python owns the core application and business domain. Rust supports specialized components when measurable technical requirements justify its use.
 
-Property| Decision
-Project model| Open-commercial
-Modification policy| Permissive
-Default software license| Apache License 2.0
-SPDX identifier| "Apache-2.0"
-Copyright holder| HETFS LTD, for software owned by the organization
-Contribution certification| Developer Certificate of Origin (DCO) 1.1
-Contributor License Agreement| Not required at this stage
+Technology| Responsibility| Decision
+Python| Core modular monolith, domain workflows, APIs, administration, and ordinary application processing| Accepted
+Django| Core application framework| Accepted direction
+Django REST Framework| Core API implementation| Accepted direction
+Rust| Specialized performance-sensitive, systems-level, or resource-intensive components| Accepted conditionally
+TypeScript, React, Next.js| Frontend application| Governed separately by the frontend technology decision
 
-The license applies only to software components for which HETFS LTD has the necessary licensing rights. Contributions and third-party materials remain subject to their applicable copyright ownership and licensing terms.
+The decision establishes language responsibilities. It does not authorize implementation of every proposed framework, library, service, or infrastructure component.
 
-The operational requirements for applying this decision are defined in the "Software Licensing and Dependency Policy" (../architecture/software-licensing-and-dependency-policy.md).
+3. Python Ownership
 
-3. Decision Drivers
+Python is the authoritative implementation language for the EngHub core platform.
 
-The decision is based on the following requirements:
+Python owns:
 
-1. Commercial freedom: Individuals and organizations can use EngHub in commercial products and services.
-2. Modification freedom: Users can modify the source code and maintain independent derivatives.
-3. Redistribution freedom: Users can redistribute original or modified versions under the license's conditions.
-4. Patent clarity: Apache-2.0 provides an express patent license from contributors, subject to its terms.
-5. Downstream flexibility: Apache-2.0 does not generally require recipients to publish private modifications or license an entire derivative work under Apache-2.0.
-6. Contributor protection: The license defines patent-litigation termination provisions and warranty disclaimers.
-7. Ecosystem compatibility: The license supports commercial adoption, integrations, hosted deployments and independent development.
-8. Contribution transparency: The contribution process should establish contributor certification without requiring an automatic copyright assignment.
+- Core modular-monolith application structure.
+- Domain and application workflows.
+- Business rules and invariants.
+- Identity and authorization integration.
+- Domain APIs and application administration.
+- Ordinary background processing.
+- Application-level orchestration.
+- Authoritative business transactions and their consistency requirements.
 
-4. License Scope
+Django provides the core application framework. Django REST Framework provides the intended API framework.
 
-4.1. Covered Materials
+The core application remains the owner of its domain capabilities, business records, authorization decisions, and application workflows.
 
-Apache-2.0 is the default license for eligible EngHub software, including:
+A specialized Rust component must not become an alternative owner of these responsibilities.
 
-- Application source code.
-- Backend services and APIs.
-- Frontend application code.
-- Internal software libraries and reusable modules.
-- Software tooling and automation maintained as part of the project.
-- Software configuration and deployment code where HETFS LTD has the authority to license it.
-- Technical documentation specifically designated as part of the software distribution.
+4. Rust Responsibilities
 
-Each component must have clear ownership and licensing provenance.
+Rust is reserved for specialized components where its performance, memory safety, concurrency, or systems-level capabilities provide measurable value.
 
-4.2. Excluded Materials
+Potential use cases include:
 
-This decision does not automatically apply Apache-2.0 to:
+- Performance-sensitive engineering computation.
+- High-throughput or resource-intensive processing.
+- Specialized file, media, or event processing.
+- Systems-level integrations.
+- Isolated utilities that benefit from Rust's execution and memory characteristics.
 
-- Educational courses and learning materials.
-- Instructor resources and teaching materials.
-- Assessment questions, examination materials and answer keys.
-- Learner submissions and portfolios.
-- Institutional resources and restricted learning content.
-- Third-party datasets and external resources.
-- Personal information and user-generated content.
-- HETFS LTD or EngHub trademarks, logos and brand assets.
+These are potential applications, not approved implementation commitments.
 
-These materials require separate ownership, licensing, access and usage policies. They remain subject to applicable legal, privacy, contractual and institutional obligations.
+4.1 Adoption Criteria
 
-4.3. Third-Party Materials
+A Rust component requires a documented technical justification before implementation.
 
-Third-party software and resources retain their respective licenses.
+The justification must establish:
 
-Their inclusion in EngHub does not automatically relicense them under Apache-2.0.
+1. Workload: A specific workload or technical limitation has been identified.
+2. Evidence: Profiling, benchmarks, or a representative technical experiment demonstrates a meaningful benefit.
+3. Baseline: The existing Python implementation or a reasonable Python alternative has been measured.
+4. Trade-offs: Development, integration, testing, deployment, and maintenance costs have been evaluated.
+5. Ownership: The component has a clearly defined owner and responsibility.
+6. Integration: Its interface and operational failure behavior are documented.
+7. Approval: The proposed work is authorized within an approved milestone.
 
-The project must preserve applicable third-party attribution, license notices and distribution obligations.
+A Rust implementation must not be introduced solely because a workload might become expensive in the future.
 
-5. Rights Granted
+If a suitable Python implementation meets the requirements, Python remains the preferred implementation.
 
-Subject to Apache-2.0's terms, recipients may:
+4.2 Implementation Forms
 
-- Use EngHub software for personal, educational, research and commercial purposes.
-- Modify the source code.
-- Create derivative works.
-- Distribute original or modified versions.
-- Integrate EngHub components into commercial products and services.
-- Operate independently hosted or managed deployments.
-- Distribute software in source or object form.
-- Apply additional terms to their own modifications or derivative works while complying with the applicable Apache-2.0 requirements for the original licensed material.
+A justified Rust component may be implemented as:
 
-Apache-2.0 does not generally require recipients to publish private modifications or disclose independently developed source code.
+- A library integrated with the Python application.
+- A separately executed worker.
+- A command-line utility.
+- An independently deployed component.
 
-6. Redistribution Requirements
+The integration form must be selected according to the component's requirements.
 
-Recipients redistributing EngHub software or derivative works must comply with the applicable Apache-2.0 conditions.
+A separate process or deployment is not the default. It requires an explicit operational and architectural justification.
 
-These include:
+5. Language and Domain Boundaries
 
-1. Providing a copy of the Apache-2.0 license.
-2. Clearly identifying modified files.
-3. Retaining applicable copyright, patent, trademark and attribution notices.
-4. Preserving applicable attribution notices from a "NOTICE" file when one is included in the distribution.
-5. Complying with the license's other applicable terms and conditions.
+Language boundaries must preserve domain ownership.
 
-These obligations apply as specified by Apache-2.0. They do not create a general requirement to publish modified source code.
+The following rules apply:
 
-7. Copyright and Ownership
+- Each business capability has one authoritative owner.
+- Python remains authoritative for core EngHub business workflows.
+- Rust must not duplicate Python-owned business rules.
+- Rust must not bypass application authorization.
+- Rust must not directly modify records owned by another domain.
+- A language boundary does not automatically create a microservice.
+- Shared implementation details must not become public contracts.
+- Cross-language communication must use explicit, versioned interfaces.
 
-HETFS LTD retains copyright in software it owns and licenses under Apache-2.0.
+Rust may perform specialized computation or processing on behalf of a Python-owned workflow. The owning application remains responsible for business decisions and the resulting domain state.
 
-Adopting Apache-2.0 does not transfer copyright ownership to recipients.
+6. Integration Contracts
 
-Contributors generally retain copyright in their original contributions unless a separate written agreement establishes otherwise.
+Every cross-language integration must define:
 
-A contribution must not be assumed to belong exclusively to HETFS LTD merely because it was submitted to the repository or incorporated into EngHub.
+- Interface ownership.
+- Input and output schemas.
+- Contract and versioning rules.
+- Validation responsibilities.
+- Authentication and authorization requirements.
+- Error and failure semantics.
+- Timeouts and cancellation behavior.
+- Retry and idempotency requirements.
+- Resource limits.
+- Logging, metrics, tracing, and correlation.
+- Compatibility and testing requirements.
 
-Copyright notices must accurately identify the relevant copyright holders. Contributor-owned copyright notices must not be replaced with HETFS LTD notices without an appropriate legal basis.
+Supported integration patterns include:
 
-Third-party and generated materials must retain their applicable ownership and licensing information.
+- HTTP APIs.
+- Versioned messages.
+- Process execution.
+- Native library bindings when justified.
 
-8. Contribution Certification
+The selected pattern must fit the workload and must not weaken module boundaries.
 
-EngHub adopts the Developer Certificate of Origin (DCO), version 1.1, as its contribution certification mechanism.
+7. Data and Transaction Ownership
 
-The project does not require a Contributor License Agreement (CLA) at this stage.
+PostgreSQL remains the intended primary relational database for EngHub.
 
-Contributors must certify that they have the right to submit their contributions under the project's licensing terms.
+The language architecture does not establish a shared database ownership model.
 
-Every non-merge commit submitted through a pull request must contain a valid "Signed-off-by" trailer matching the commit author's or committer's identity, as documented in the project's contribution guidelines.
+- Domain modules own their authoritative records.
+- Python application workflows control core business transactions.
+- Rust components receive only the data and permissions required for their responsibilities.
+- Rust components must not write directly to Python-owned domain records outside an explicitly defined and approved integration contract.
+- Cross-component operations must define consistency, failure, retry, and reconciliation behavior.
+- Database access must not be used as a substitute for an explicit integration contract.
 
-A DCO sign-off:
+A specialized Rust component may own isolated technical data when its approved responsibility requires it. This does not transfer ownership of EngHub business capabilities.
 
-- Certifies the contributor's authority to submit the contribution under the DCO terms.
-- Does not transfer copyright ownership to HETFS LTD.
-- Does not replace an employer's or organization's intellectual property authorization requirements.
-- Does not automatically establish that a contribution is free of third-party licensing obligations.
+8. Security and Reliability
 
-Contributions made on behalf of an employer or another organization require appropriate authorization. Contributors remain responsible for complying with their employment agreements, contractual obligations and organizational policies.
+Both languages must follow the same project-wide security and operational requirements.
 
-The implementation and verification of contribution requirements are governed by "CONTRIBUTING.md" (../../CONTRIBUTING.md).
+Implementations must address:
 
-A future decision to introduce a CLA or change the contribution certification mechanism requires a separate governance decision.
+- Input validation and safe handling of untrusted data.
+- Least-privilege access.
+- Authentication and authorization at appropriate boundaries.
+- Secret handling and configuration.
+- Resource limits and failure isolation.
+- Structured diagnostics and correlation.
+- Dependency and license compliance.
+- Testing and release traceability.
 
-9. Trademark and Brand Governance
+Rust's memory-safety properties do not remove the need for application-level security, authorization, validation, or operational controls.
 
-Apache-2.0 does not grant general permission to use HETFS LTD or EngHub trademarks, logos or branding.
+Python's flexibility does not justify bypassing type, contract, or runtime validation.
 
-The following remain subject to separate brand governance:
+9. Testing and Quality
 
-- HETFS LTD name and identity.
-- EngHub name and identity.
-- Official project logos.
-- Product marks and visual identity.
-- Other registered or unregistered brand assets.
+Each language must have its own appropriate development and test tooling while sharing project-wide quality expectations.
 
-Redistribution rights under Apache-2.0 must not be interpreted as permission to imply official endorsement, affiliation or sponsorship.
+Python responsibilities include:
 
-A separate trademark and brand usage policy should define permitted uses.
+- Unit and domain tests.
+- Application service tests.
+- API and database tests.
+- Integration and authorization tests.
+- Migration and workflow tests.
+
+Rust responsibilities include, when adopted:
+
+- Unit and integration tests.
+- Contract compatibility tests.
+- Error and resource-boundary tests.
+- Concurrency tests where relevant.
+- Performance benchmarks for performance-driven components.
+- Formatting and static analysis.
+
+Cross-language components require integration tests that verify their contracts and failure behavior.
+
+Performance claims must be supported by repeatable measurements using representative workloads.
 
 10. Alternatives Considered
 
-10.1. MIT License
+10.1 Python Only
 
-Status: Not selected.
+Status: Not selected as the exclusive long-term language strategy.
 
-MIT provides permissive usage, modification and redistribution rights. However, Apache-2.0 provides an express patent license and a more detailed redistribution framework.
+A Python-only implementation would reduce language and integration complexity. However, it would limit the option to introduce specialized Rust components when measurable systems-level or performance requirements justify them.
 
-10.2. GNU General Public License v3.0
+Python remains the default and authoritative language for the core application.
 
-Status: Rejected.
-
-GPL-3.0 introduces reciprocal distribution requirements that do not align with EngHub's intended permissive downstream modification policy.
-
-10.3. GNU Affero General Public License v3.0
+10.2 Python and Rust Across the Platform
 
 Status: Rejected.
 
-AGPL-3.0 introduces source-code disclosure obligations for certain modified versions operated as network services. This does not align with EngHub's intended commercial flexibility and permissive modification policy.
+Using both languages throughout the application without clear ownership boundaries would increase complexity, duplicate business rules, and create unnecessary integration costs.
 
-10.4. Proprietary License
+Rust is restricted to justified specialized responsibilities.
+
+10.3 Independent Microservices by Default
 
 Status: Rejected.
 
-A proprietary license would restrict the open-commercial model and the intended freedom to modify and redistribute EngHub.
+Creating independently deployed services for ordinary domain capabilities would introduce network, deployment, observability, security, and data-consistency overhead before those costs are justified.
 
-10.5. Contributor License Agreement
-
-Status: Not selected.
-
-A CLA can establish additional rights and permissions through a separate agreement. However, EngHub does not currently require a copyright assignment or additional licensing grant beyond the contribution certification established by DCO 1.1.
-
-The DCO is the selected mechanism because it provides contributor certification while allowing contributors to retain copyright in their original work.
-
-A CLA may be reconsidered through a separate governance decision if future project requirements justify it.
+EngHub retains its modular-monolith architecture. Independent Rust deployments require a separate technical justification.
 
 11. Consequences
 
-11.1. Positive Consequences
+11.1 Positive Consequences
 
-- EngHub can be adopted by individuals, educational institutions, startups and enterprises.
-- Commercial organizations can integrate and operate EngHub.
-- Independent developers can create and distribute modified versions.
-- The project has explicit patent licensing terms.
-- Downstream organizations can maintain private modifications.
-- The license supports a broad contributor and integration ecosystem.
-- Contributors retain copyright in their original work unless separately agreed otherwise.
-- DCO provides a documented contribution certification mechanism.
-- The project has a clear distinction between software licensing and separately governed materials.
+- The core application has a clear implementation owner.
+- Business rules remain within the Python-owned application.
+- Rust can address specialized workloads without restructuring the entire platform.
+- Cross-language integrations have explicit ownership and contracts.
+- Performance-driven decisions require evidence.
+- The architecture avoids unnecessary microservices and duplicated domain logic.
 
-11.2. Trade-offs
+11.2 Trade-offs
 
-- HETFS LTD cannot prevent compliant redistribution of the software merely because it is commercial.
-- Competitors may independently host or modify EngHub.
-- Copyright and attribution notices must be preserved as required.
-- The organization must maintain clear contribution ownership and licensing processes.
-- Trademark protection and educational content governance require separate policies.
-- Apache-2.0 does not guarantee that all third-party dependencies are compatible.
-- License identification and dependency analysis can produce incomplete or incorrect results and require human review.
-- A permissive license does not prevent third parties from maintaining private modifications.
+- Rust components introduce additional build and testing requirements.
+- Cross-language contracts require compatibility management.
+- Developers may need to maintain proficiency in both languages.
+- Specialized components introduce integration and operational costs.
+- Benchmarking and technical experiments require additional planning.
 
-12. Implementation and Governance
+These costs must be justified by the workload being addressed.
 
-This ADR establishes the licensing decision. It does not claim that every operational control, verification process or automation requirement has been implemented.
+12. Implementation Constraints
 
-The "Software Licensing and Dependency Policy" (../architecture/software-licensing-and-dependency-policy.md) defines the operational requirements, including:
+This ADR does not authorize immediate Rust implementation.
 
-- Copyright and source-file notices.
-- Dependency license classification and review.
-- Third-party attribution and redistribution obligations.
-- Dependency review records and exceptions.
-- Software Bill of Materials (SBOM) expectations.
-- Pull request and release review requirements.
-- Compliance tooling and implementation status.
+The initial application foundation should validate the architecture through a thin end-to-end Python application slice.
 
-The repository's actual implementation status must be reported accurately. Proposed, deferred or unvalidated controls must not be described as operational.
+Rust implementation remains deferred until:
 
-HETFS LTD maintainers are responsible for applying this decision and maintaining its supporting policy.
+- A concrete workload has been identified.
+- A measurable limitation or requirement exists.
+- A representative benchmark or technical experiment supports adoption.
+- The component boundary and integration contract have been reviewed.
+- The work has been authorized within an approved milestone.
 
-Changes to the default software license or contribution certification mechanism require a new or superseding ADR.
+The initial application foundation must not introduce Redis, Celery, a message broker, or independently deployed Rust services merely to demonstrate the language architecture.
 
-Changes to operational requirements must be reflected in the supporting policy and reviewed by the responsible maintainers.
+These technologies require separate evidence and approval.
 
-13. References
+13. Governance and Change Control
 
-- "Apache License, Version 2.0" (https://www.apache.org/licenses/LICENSE-2.0)
-- "Applying the Apache License, Version 2.0" (https://www.apache.org/legal/apply-license)
-- "Apache Licensing and Distribution FAQ" (https://www.apache.org/foundation/license-faq)
-- "SPDX License List" (https://spdx.org/licenses/)
-- "SPDX Specifications" (https://spdx.github.io/spdx-spec/)
-- "Developer Certificate of Origin 1.1" (https://developercertificate.org/)
-- "EngHub Software Licensing and Dependency Policy" (../architecture/software-licensing-and-dependency-policy.md)
-- "Contributing to EngHub" (../../CONTRIBUTING.md)
+This ADR establishes the language ownership model.
+
+Changes to the following require a reviewed and recorded architectural decision:
+
+- The authoritative language for core business workflows.
+- Python and Rust ownership boundaries.
+- Cross-language integration patterns that affect architectural boundaries.
+- Introduction of independently deployed Rust components.
+- Transfer of domain ownership between languages.
+
+Implementation details that do not change these boundaries may be governed through the Technology Stack and Engineering Standards.
+
+14. References
+
+- "System Architecture" (../architecture/system-architecture.md)
+- "Domain Model" (../architecture/domain-model.md)
+- "Technology Stack" (../engineering/technology-stack.md)
+- "Engineering Standards" (../engineering/engineering-standards.md)
+- "Architecture Validation and Foundational Tests" (../engineering/architecture-validation-and-foundational-tests.md)
 
 ---
 
-14. Approval Record
+15. Approval Record
 
 Attribute| Value
-Decision| Approved
-Approved by| HETFS LTD
-Approval date| 2026-12-26
-Decision status| Accepted
-Selected license| Apache License 2.0 ("Apache-2.0")
-Copyright holder| HETFS LTD, for organization-owned software
-Contribution mechanism| DCO 1.1
-CLA requirement| Not required at this stage
-Project model| Open-commercial
-Modification policy| Permissive
+Decision| Accepted
+Decision owner| HETFS LTD
+Decision date| 2026-12-27
+Core application language| Python
+Core application framework| Django
+API framework direction| Django REST Framework
+Specialized language| Rust, conditional on measurable justification
+Application architecture| Modular monolith
+Rust implementation| Deferred until justified and approved
 
-This ADR is the authoritative record of EngHub's software licensing decision. Any future change to the default software license or contribution licensing mechanism requires a new decision or a formally recorded superseding ADR.
+This ADR is the authoritative record of EngHub's Python and Rust language responsibilities. It does not approve individual Rust components, deployment models, or additional infrastructure.
