@@ -1,134 +1,130 @@
 EngHub Repository Structure and Development Tooling
 
-Document version: 1.0.0
+Document version: 1.1.0
 Document status: Draft for review
 Approval status: Pending
 Document owner: EngHub Engineering Team
 Document type: Repository and development environment specification
 Repository: "hetfs/enghub"
 Target path: "docs/engineering/repository-structure-and-tooling.md"
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ---
 
-1. Introduction
+1. Purpose
 
-1.1 Purpose
+1.1 Objective
 
-This document defines the proposed repository organization and development tooling strategy for EngHub.
+This document defines the repository organization, directory ownership, development tooling strategy, and repository-level automation requirements for EngHub.
 
-It establishes a maintainable repository structure that supports the platform's modular monolith architecture, multidisciplinary product capabilities, engineering standards, and progressive implementation roadmap.
+It establishes a maintainable foundation for the approved monorepo strategy while preserving the modular monolith architecture and the project's milestone-based implementation process.
 
 It defines:
 
 - Repository organization and directory responsibilities.
-- Application and package boundaries.
-- Documentation ownership.
-- Test organization.
-- Configuration management.
+- Application and shared-package boundaries.
+- Documentation organization.
+- Test organization principles.
+- Repository configuration ownership.
 - Local development environment expectations.
-- Code quality and validation tooling.
-- Continuous integration foundations.
-- Dependency and environment management.
-- Repository governance and maintenance.
+- Development and documentation tooling requirements.
+- Continuous integration responsibilities.
+- Repository security and maintenance expectations.
 
 1.2 Scope
 
-This document describes the proposed repository structure and development environment.
+This document governs repository organization and development tooling.
 
 It does not:
 
-- Approve the proposed technology stack.
-- Implement the frontend or backend.
-- Establish production infrastructure.
-- Authorize deployment.
-- Finalize vendor or hosting decisions.
-- Replace the system architecture or domain model.
+- Select or approve application technologies.
+- Replace the Technology Stack decision register.
+- Define application domain ownership.
+- Replace Engineering Standards.
+- Approve production infrastructure or deployment.
+- Authorize implementation of future application capabilities.
+- Approve a CI provider or documentation publishing platform.
 
-1.3 Relationship to other documents
+Technology selections remain governed by "technology-stack.md". Engineering practices remain governed by "engineering-standards.md".
 
-Document| Responsibility
-"README.md"| Repository orientation and project overview.
-"docs/product/"| Product vision, requirements, and scope.
-"docs/architecture/system-architecture.md"| System architecture and module boundaries.
-"docs/architecture/domain-model.md"| Domain concepts, ownership, and invariants.
-"docs/engineering/technology-stack.md"| Proposed technology selections.
-"docs/engineering/engineering-standards.md"| Engineering practices and quality expectations.
-"docs/engineering/repository-structure-and-tooling.md"| Repository layout and development tooling.
-"docs/decisions/"| Architecture Decision Records.
-"docs/roadmap/"| Milestones and delivery sequencing.
+1.3 Current repository state
 
-The repository structure must remain consistent with approved architecture and engineering decisions.
+The repository is currently documentation-oriented.
 
----
+The reviewed "main" branch does not contain an application source tree or GitHub Actions workflow directory. The proposed target structure in this document must not be interpreted as an assertion that those components already exist.
+
+Repository changes must follow the approved milestone sequence.
 
 2. Repository Design Principles
 
-2.1 Monorepo organization
+2.1 Monorepo
 
-EngHub should initially use a monorepo.
+EngHub adopts a monorepo as its initial repository strategy.
 
-The frontend, backend, shared contracts, documentation, infrastructure definitions, and supporting tools should remain within one repository while maintaining clear ownership boundaries.
+The monorepo provides:
 
-A monorepo provides:
-
-- A unified project history.
+- One authoritative project history.
 - Coordinated changes across application boundaries.
-- Consistent engineering policies.
-- Shared documentation.
-- Centralized quality gates.
-- Easier cross-domain integration during early development.
+- Consistent repository governance.
+- Centralized documentation and engineering standards.
+- Shared quality gates.
+- Traceability across architecture, implementation, and delivery.
 
-A monorepo does not imply a single application module or unrestricted cross-directory dependencies.
+A monorepo does not imply unrestricted dependencies or shared ownership of domain logic.
 
 2.2 Architecture alignment
 
-The repository must reflect the approved modular monolith architecture.
+Repository organization must reflect the approved system architecture.
 
-The backend should be organized around domain responsibilities rather than technical layers alone.
+The backend must preserve modular domain ownership. The frontend must organize user-facing functionality around product capabilities.
 
-The frontend should be organized around user-facing capabilities and shared interface components.
+Repository boundaries must not create artificial service boundaries or imply that every module requires independent deployment.
 
 2.3 Explicit ownership
 
-Every directory must have a clear purpose.
+Every maintained directory must have a defined responsibility.
 
-Avoid creating directories without an established responsibility or introducing duplicate locations for the same type of resource.
+Avoid:
+
+- Duplicate locations for the same resource type.
+- Unrestricted shared directories.
+- Unnecessary abstraction layers.
+- Empty directories created for hypothetical future capabilities.
+- Configuration files with overlapping ownership.
 
 2.4 Progressive structure
 
-The repository should begin with the minimum structure required by the approved implementation milestone.
+Introduce directories when an approved implementation requirement needs them.
 
-Future capabilities may introduce new directories when justified.
+The repository should remain as small as practical during its foundational phase.
 
-Do not create empty directories for every possible future feature.
+Future structure must be introduced through reviewed changes rather than speculative directory creation.
 
-2.5 Separation of concerns
+2.5 Reproducibility
 
-Keep the following concerns distinct:
+Development and validation workflows must be documented and reproducible.
+
+Required configuration should be version-controlled where appropriate. Local machine assumptions must not silently determine repository behavior.
+
+3. Repository Organization
+
+3.1 Current foundation
+
+The current repository foundation includes project documentation and contribution guidance.
+
+The existing documentation structure separates:
 
 - Product documentation.
 - Architecture documentation.
-- Application implementation.
-- Shared contracts.
-- Automated tests.
-- Development tooling.
-- Infrastructure configuration.
-- Operational documentation.
+- Engineering documentation.
+- Architecture Decision Records.
+- Roadmap and milestone documentation.
 
-2.6 Reproducibility
+The current foundation must remain usable without requiring application runtimes, database services, or production infrastructure.
 
-Development environments and automated validation must be reproducible.
+3.2 Target repository structure
 
-The repository should document supported prerequisites and use version-controlled configuration wherever practical.
-
----
-
-3. Proposed Repository Structure
-
-3.1 Root directory
-
-The proposed initial implementation structure is:
+The following structure describes the intended direction as implementation progresses.
 
 enghub/
 ├── .github/
@@ -152,9 +148,7 @@ enghub/
 │   └── README.md
 │
 ├── infra/
-│
 ├── scripts/
-│
 ├── tools/
 │
 ├── .editorconfig
@@ -164,60 +158,41 @@ enghub/
 ├── README.md
 └── CONTRIBUTING.md
 
-This is a proposed target structure, not a statement that every directory or file already exists.
+This is a target structure, not a requirement to create every directory immediately.
 
-3.2 Root-level responsibilities
+Only introduce a directory when its responsibility and implementation need are established.
+
+3.3 Root directory responsibilities
 
 Path| Responsibility
-".github/"| Repository collaboration and automation configuration.
+".github/"| Repository collaboration configuration and automation.
 "apps/"| Deployable application components.
-"packages/"| Intentionally shared code or contracts.
+"packages/"| Intentionally shared packages and contracts.
 "docs/"| Maintained project documentation.
 "infra/"| Infrastructure definitions and deployment resources.
-"scripts/"| Reproducible development and maintenance scripts.
+"scripts/"| Repository development and maintenance automation.
 "tools/"| Repository-specific tooling and supporting configuration.
 ".editorconfig"| Cross-editor formatting defaults.
-".gitattributes"| Git text, line-ending, and file-handling policies.
-".gitignore"| Excludes generated, local, and sensitive files.
+".gitattributes"| Git text and file-handling policies.
+".gitignore"| Exclusion rules for local and generated files.
 "README.md"| Project overview and contributor entry point.
-"CONTRIBUTING.md"| Contribution workflow and repository expectations.
+"CONTRIBUTING.md"| Contribution requirements and workflow.
 
-Directories should be introduced when their contents are needed. The target tree does not authorize creating empty placeholders.
+3.4 Directory introduction policy
 
----
+A directory may be introduced when:
 
-4. Application Organization
+1. An approved requirement needs it.
+2. Its ownership and purpose are documented.
+3. Its contents have a clear lifecycle.
+4. It does not duplicate an existing responsibility.
+5. Its introduction does not violate the current milestone scope.
 
-4.1 Application boundary
+4. Application Boundaries
 
-The "apps/" directory contains independently buildable or deployable application components.
+Application directories are part of the future implementation structure. Their introduction is governed by the approved technology stack, system architecture, and implementation milestones.
 
-The initial candidate structure is:
-
-apps/
-├── web/
-│   ├── src/
-│   │   ├── app/
-│   │   ├── components/
-│   │   ├── features/
-│   │   ├── hooks/
-│   │   ├── lib/
-│   │   ├── services/
-│   │   ├── styles/
-│   │   └── types/
-│   ├── public/
-│   └── tests/
-│
-└── api/
-    ├── config/
-    ├── modules/
-    ├── shared/
-    ├── manage.py
-    └── tests/
-
-The exact framework-specific directory names depend on the approved technology stack.
-
-4.2 Frontend application
+4.1 Frontend application
 
 "apps/web/" owns the user-facing web application.
 
@@ -226,20 +201,19 @@ Its responsibilities include:
 - Application routing.
 - User interface composition.
 - Responsive layouts.
-- Design-system integration.
+- Shared interface components.
 - Frontend application state.
 - API communication.
-- User interaction and accessibility.
-- Client-side input feedback.
-- User-facing error and loading states.
+- Accessibility and user interaction.
+- User-facing loading and error states.
 
-Frontend code must not become the authority for business rules, data ownership, or access control.
+The frontend must not become the authoritative owner of business rules, domain data, or access-control decisions.
 
-4.3 Frontend feature organization
+4.2 Frontend feature organization
 
-"features/" should group functionality by product capability.
+Frontend functionality should be organized around product capabilities.
 
-Potential future feature areas include:
+Potential feature areas include:
 
 - Identity and account management.
 - Organizations.
@@ -251,71 +225,39 @@ Potential future feature areas include:
 - Economic opportunities.
 - Administration.
 
-Only approved and actively implemented capabilities should be added.
+Only approved and actively implemented capabilities should be introduced.
 
-A feature should not duplicate shared components, API clients, or infrastructure utilities.
+Domain-specific behavior belongs within its owning feature. Shared components should contain reusable interface responsibilities rather than unrestricted business logic.
 
-4.4 Frontend shared components
+4.3 Backend application
 
-"components/" should contain reusable interface elements with stable responsibilities.
+"apps/api/" owns the backend application.
 
-Examples include:
+The backend must preserve the modular monolith architecture and domain ownership defined in the system architecture and domain model.
 
-- Form controls.
-- Navigation components.
-- Dialogs.
-- Layout primitives.
-- Feedback components.
-- Shared presentation components.
+Potential logical module areas include:
 
-Domain-specific behavior belongs in the relevant feature rather than an unrestricted shared component directory.
+- Identity.
+- Organizations.
+- Taxonomy.
+- Education.
+- Learning.
+- Assessment.
+- Credentials.
+- Professional development.
+- Economic participation.
+- Community.
+- Discovery.
+- Notifications.
+- Governance.
+- Audit.
+- Media.
 
-4.5 Backend application
+These names describe architectural responsibilities. They do not require every domain to become a separate deployable service.
 
-"apps/api/" owns the backend application and its domain modules.
+4.4 Backend module organization
 
-The proposed structure is:
-
-apps/api/
-├── config/
-├── modules/
-│   ├── identity/
-│   ├── organizations/
-│   ├── taxonomy/
-│   ├── education/
-│   ├── learning/
-│   ├── assessment/
-│   ├── credentials/
-│   ├── professional/
-│   ├── economic/
-│   ├── community/
-│   ├── discovery/
-│   ├── notifications/
-│   ├── governance/
-│   ├── audit/
-│   └── media/
-├── shared/
-├── tests/
-├── manage.py
-└── pyproject.toml
-
-These names represent logical domain boundaries from the domain model.
-
-They do not require every domain to become a separate deployable application or independent service.
-
-4.6 Backend module responsibilities
-
-Each implemented domain module should own:
-
-- Domain models and invariants.
-- Application use cases.
-- Domain-specific validation.
-- Persistence behavior.
-- Public interfaces.
-- Domain events where necessary.
-- Module-level tests.
-
-A module may use an internal structure appropriate to its complexity.
+A module may adopt an internal structure appropriate to its complexity.
 
 For example:
 
@@ -328,42 +270,43 @@ modules/
     ├── tests/
     └── apps.py
 
-This is an illustrative structure. It should not be imposed on small modules when it creates unnecessary indirection.
+The structure is illustrative, not mandatory for every module.
 
-4.7 Shared backend infrastructure
+Each module must preserve ownership of its:
 
-"shared/" contains narrowly scoped technical capabilities that genuinely serve multiple modules.
+- Domain concepts and invariants.
+- Application use cases.
+- Domain-specific validation.
+- Persistence responsibilities.
+- Public interfaces.
+- Relevant tests.
 
-Potential responsibilities include:
+4.5 Shared backend capabilities
 
-- Common error structures.
-- Correlation identifiers.
-- Shared infrastructure adapters.
-- Common technical utilities.
-- Cross-cutting application support.
+Shared backend code must remain narrowly scoped.
 
-Business rules must remain with their owning domains.
+It may contain technical capabilities that genuinely serve multiple modules, such as correlation identifiers, common error structures, and shared infrastructure adapters.
 
----
+It must not become a central location for unrelated business rules or domain models.
 
 5. Shared Packages and Contracts
 
 5.1 Package responsibility
 
-"packages/" contains intentionally reusable resources shared across application boundaries.
+"packages/" contains resources intentionally shared across application boundaries.
 
-A package must have:
+Each shared package must have:
 
 - A defined purpose.
-- A clear ownership model.
+- An identifiable owner.
 - A documented public interface.
-- A dependency policy.
+- An explicit dependency policy.
 - Tests where applicable.
-- A versioning or compatibility strategy appropriate to its consumers.
+- A compatibility strategy appropriate to its consumers.
 
 5.2 API contracts
 
-The proposed "packages/contracts/" directory may contain shared API contract artifacts.
+"packages/contracts/" is the proposed location for shared API contract artifacts where cross-application reuse requires it.
 
 Potential contents include:
 
@@ -372,172 +315,121 @@ packages/contracts/
 ├── schemas/
 └── README.md
 
-The API contract should remain authoritative in its designated source location.
+The authoritative contract source must be explicitly identified.
 
-Generated client types or SDKs must not become competing sources of truth.
+Generated client types and SDKs must not become competing sources of truth.
 
 5.3 Sharing policy
 
-Do not create shared packages merely to avoid writing a small amount of duplicate code.
+Do not create shared packages solely to eliminate small amounts of code duplication.
 
-Premature sharing can create tight coupling between otherwise independent domains.
+Shared packages should represent stable and meaningful reuse.
 
-A shared package should be introduced when there is a stable and meaningful reuse requirement.
-
-5.4 Domain model restrictions
-
-Shared packages must not become a central location for all domain models.
-
-Each domain retains ownership of its business concepts and invariants.
-
-Cross-domain contracts should expose only the information and operations required by their consumers.
-
----
+Each domain retains ownership of its business concepts and invariants. Cross-domain contracts expose only the information and operations required by their consumers.
 
 6. Documentation Organization
 
-6.1 Documentation root
+6.1 Documentation authority
 
-The "docs/" directory is the authoritative location for maintained project documentation.
+"docs/" is the authoritative location for maintained project documentation.
 
-Proposed structure:
+Its organization must remain consistent with the root README and documentation index.
 
-docs/
-├── README.md
-├── product/
-├── architecture/
-├── engineering/
-├── decisions/
-└── roadmap/
+6.2 Documentation responsibilities
 
-6.2 Product documentation
+Directory| Responsibility
+"docs/product/"| Product vision, requirements, scope, user journeys, and success measures.
+"docs/architecture/"| System architecture, domain model, integration boundaries, and architecture specifications.
+"docs/engineering/"| Technology stack, engineering standards, repository structure, and engineering guidance.
+"docs/decisions/"| Architecture Decision Records.
+"docs/roadmap/"| Milestones, acceptance criteria, and delivery sequencing.
 
-"docs/product/" contains:
-
-- Product vision.
-- Product requirements.
-- User personas.
-- User journeys.
-- Release scope.
-- Success metrics.
-- Economic participation specifications.
-
-6.3 Architecture documentation
-
-"docs/architecture/" contains:
-
-- System architecture.
-- Domain model.
-- Architecture diagrams.
-- Integration boundaries.
-- Data ownership models.
-- Significant technical architecture specifications.
-
-6.4 Engineering documentation
-
-"docs/engineering/" contains:
-
-- Technology stack.
-- Engineering standards.
-- Repository structure and development tooling.
-- Development environment instructions.
-- Testing strategy.
-- Deployment and operational engineering guidance.
-
-6.5 Architecture Decision Records
+6.3 Architecture Decision Records
 
 "docs/decisions/" contains individual Architecture Decision Records.
 
 Use a consistent naming convention:
 
 docs/decisions/
-├── README.md
-├── ADR-0001-modular-monolith.md
-└── ADR-0002-database-selection.md
+├── ADR-LIC-001-software-licensing.md
+└── ADR-TECH-001-language-architecture.md
 
-The examples illustrate naming only. An ADR should not be created with an assumed decision or approval status.
+The examples illustrate the existing naming convention and known decision records. They do not authorize additional decisions or imply that a proposed record has been accepted.
 
-6.6 Roadmap documentation
+An ADR must accurately represent its approval status.
 
-"docs/roadmap/" contains:
+6.4 Documentation navigation
 
-- Project milestones.
-- Milestone acceptance criteria.
-- Delivery sequencing.
-- Dependencies.
-- Progress and completion records.
+"docs/README.md" provides the documentation index.
 
-6.7 Documentation navigation
+The root README should remain concise and direct contributors to the appropriate documentation.
 
-"docs/README.md" should provide a clear documentation index.
+Navigation pages must not become alternative sources of truth for requirements, architecture, or technology decisions.
 
-The root README should remain concise and direct contributors to the relevant documentation.
+6.5 Documentation platform
 
-Documentation navigation must not become a second source of truth for product requirements or architecture decisions.
+A dedicated documentation site may be introduced when it provides meaningful improvements to navigation, discoverability, and maintenance.
 
-6.8 Documentation site
+The publishing platform, hosting strategy, and build configuration remain subject to the Technology Stack decision process.
 
-A documentation site may be introduced if it improves navigation, discoverability, and maintenance.
-
-The final documentation publishing platform and build configuration remain open decisions.
-
----
+Docusaurus must not be treated as selected until its adoption is explicitly approved.
 
 7. Test Organization
 
-7.1 Testing principles
+7.1 Test ownership
 
 Tests should remain close to the implementation they protect while supporting application-level and cross-domain validation.
 
-The test structure must make ownership clear.
+Each module is responsible for protecting its own domain invariants.
+
+Cross-domain tests must validate public contracts and important workflows without depending unnecessarily on private implementation details.
 
 7.2 Frontend tests
 
-The proposed frontend test organization is:
+Frontend tests should distinguish between:
+
+- Feature-level behavior.
+- Shared component behavior.
+- Application integration.
+- End-to-end user workflows.
+
+A possible future structure is:
 
 apps/web/
 ├── src/
 │   └── features/
 │       └── learning/
-│           ├── components/
-│           ├── services/
 │           └── tests/
 └── tests/
     ├── integration/
     └── e2e/
 
-Use feature-level tests for behavior owned by a feature.
-
-Use application-level tests for workflows that cross feature boundaries.
-
 7.3 Backend tests
 
-The proposed backend test organization is:
+Backend tests should distinguish between:
+
+- Domain behavior.
+- Application use cases.
+- API behavior.
+- Module integration.
+- Cross-domain workflows.
+
+A possible future structure is:
 
 apps/api/
 ├── modules/
 │   └── learning/
 │       └── tests/
-│           ├── test_domain.py
-│           ├── test_application.py
-│           ├── test_api.py
-│           └── test_integration.py
 └── tests/
     ├── integration/
     ├── contracts/
     └── e2e/
 
-The exact naming and test discovery configuration must follow the selected testing framework.
+Exact test naming and discovery conventions depend on the approved testing tools.
 
-7.4 Test ownership
+7.4 Test data
 
-Each module is responsible for protecting its own domain invariants.
-
-Cross-domain integration tests should validate public contracts and important workflows without depending unnecessarily on private module implementation.
-
-7.5 Test data and fixtures
-
-Test data should be:
+Test data must be:
 
 - Reproducible.
 - Explicit.
@@ -545,29 +437,27 @@ Test data should be:
 - Safe to distribute.
 - Independent of production personal data.
 
-Shared fixtures should be limited to genuinely reusable test setup.
+Production data must not be copied into development or test environments without an approved sanitization and data-handling process.
 
-7.6 Test execution
+7.5 Test execution
 
-The repository should provide documented commands for:
+Each implemented application must document commands for running:
 
-- Running all required tests.
-- Running tests for an individual application.
-- Running tests for a domain module.
-- Running integration tests.
-- Running end-to-end tests.
+- Its complete test suite.
+- Individual module tests.
+- Integration tests.
+- Contract tests where applicable.
+- End-to-end tests where applicable.
 
-Exact commands depend on the approved tooling.
-
----
+The commands must match the actual approved tooling and repository implementation.
 
 8. Infrastructure and Deployment Resources
 
 8.1 Infrastructure directory
 
-"infra/" contains infrastructure definitions and deployment resources.
+"infra/" is the proposed location for infrastructure definitions and deployment resources.
 
-Potential structure:
+A future structure may include:
 
 infra/
 ├── environments/
@@ -575,18 +465,17 @@ infra/
 ├── containers/
 └── README.md
 
-This is a future-oriented layout.
-
-Only introduce the subdirectories required by an approved infrastructure implementation.
+Only introduce these subdirectories when an approved infrastructure implementation requires them.
 
 8.2 Infrastructure ownership
 
 Infrastructure configuration must remain separate from application domain logic.
 
-Infrastructure definitions should describe:
+Its responsibilities may include:
 
 - Runtime resources.
 - Network boundaries.
+- Ingress and TLS.
 - Storage resources.
 - Database services.
 - Application deployment.
@@ -598,21 +487,21 @@ Infrastructure definitions should describe:
 
 Development, testing, staging, and production environments must have explicit configuration boundaries.
 
-Production secrets and credentials must never be committed to the repository.
+Production credentials and secrets must never be committed to the repository.
 
-8.4 Deployment tooling
+8.4 Infrastructure tooling
 
-The infrastructure provisioning and deployment tools remain subject to approval.
+Infrastructure provisioning and deployment tools remain governed by the Technology Stack decision register.
 
-The repository should avoid binding application modules directly to a specific hosting provider unless a documented decision requires it.
+This document does not approve a specific infrastructure-as-code tool, container platform, hosting provider, or deployment mechanism.
 
----
+Infrastructure architecture and operational requirements must be considered early, while implementation and provisioning remain tied to approved milestones and actual requirements.
 
-9. Development and Maintenance Scripts
+9. Scripts and Repository Automation
 
 9.1 Scripts directory
 
-"scripts/" contains repository-level automation that supports development, validation, maintenance, and release activities.
+"scripts/" contains repository-level automation for development, validation, maintenance, and release activities.
 
 Potential responsibilities include:
 
@@ -625,7 +514,7 @@ Potential responsibilities include:
 
 9.2 Script requirements
 
-Scripts must:
+Repository scripts must:
 
 - Have a clear purpose.
 - Validate prerequisites.
@@ -638,25 +527,23 @@ Scripts must:
 
 9.3 Setup behavior
 
-Development setup must be explicit.
+Setup commands must be explicit about their effects.
 
-A setup command must not silently modify global developer configuration or install unapproved system software.
+They must not silently modify global developer configuration or install unapproved system software.
 
-Where dependencies are required, document installation instructions and version requirements.
+Required dependencies and supported versions must be documented.
 
 9.4 Idempotency
 
 Setup and maintenance scripts should be idempotent where practical.
 
-Repeated execution must not produce unnecessary changes or damage an existing environment.
-
----
+Repeated execution must not produce unnecessary changes or damage an existing development environment.
 
 10. Repository Configuration
 
 10.1 EditorConfig
 
-The root ".editorconfig" should establish shared editor behavior.
+The root ".editorconfig" establishes shared editor behavior.
 
 It should define:
 
@@ -666,15 +553,15 @@ It should define:
 - Trailing whitespace behavior.
 - Final newline requirements.
 
-Language-specific exceptions may be added when justified.
+Language-specific exceptions may be introduced when justified.
 
 10.2 Git attributes
 
-".gitattributes" should establish consistent handling of text files, line endings, and binary resources.
+".gitattributes" defines consistent handling of text files, line endings, and binary resources.
 
 10.3 Git ignore policy
 
-".gitignore" must exclude:
+".gitignore" must exclude local and generated resources, including:
 
 - Environment-specific files.
 - Local secrets.
@@ -685,84 +572,79 @@ Language-specific exceptions may be added when justified.
 - Temporary files.
 - Local IDE state where appropriate.
 
-Do not ignore source files, required configuration, or lockfiles that are part of the reproducibility strategy.
+Required source files, configuration, and reproducibility-related lockfiles must not be excluded.
 
-10.4 Environment variables
+10.4 Environment configuration
 
 Applications should use explicit environment configuration for environment-specific settings.
 
-A documented example file may identify required variables without containing real credentials.
+Example files may document required variables without containing real credentials.
 
 For example:
 
 .env.example
 
-The actual environment file must remain excluded from source control.
+Actual environment files must remain excluded from source control.
 
 10.5 Configuration ownership
 
-Configuration must have a defined owner.
+Every configuration file must have an identifiable responsibility and owner.
 
-Avoid duplicating the same setting across several files without a documented precedence rule.
+Where multiple configuration sources are necessary, their precedence must be documented.
 
----
+Avoid maintaining the same setting in multiple files without a defined reason.
 
-11. Development Tooling Strategy
+11. Development Tooling
 
-11.1 Tool selection principles
+11.1 Selection authority
 
-Tools should be selected according to the engineering standards and approved technology stack.
+The Technology Stack document is the authoritative register for technology selections.
 
-Evaluate:
+This document defines repository tooling requirements and responsibilities. It must not create a second technology-selection register.
 
-- Compatibility.
-- Reliability.
-- Maintainability.
-- Security.
-- Cross-platform support.
-- Developer productivity.
-- Automation support.
-- Upgrade policy.
-- Operational cost.
+Engineering Standards govern implementation practices, testing expectations, security requirements, and quality gates.
 
-Do not introduce multiple tools that perform the same task without a documented reason.
+11.2 Tooling requirements
 
-11.2 Proposed tooling categories
+The repository tooling strategy must address the following categories:
 
-Category| Purpose| Selection status
-Editor configuration| Consistent formatting defaults| Required direction
-Frontend formatting| Consistent frontend source formatting| Open
-Frontend linting| Detect frontend quality issues| Open
-Backend formatting| Consistent backend source formatting| Open
-Backend linting| Detect backend quality issues| Open
-Static analysis| Identify defects and unsafe patterns| Required direction; tools open
-Type checking| Validate supported static types| Conditional on stack approval
-Unit testing| Validate isolated behavior| Required direction
-Integration testing| Validate component interactions| Required direction
-End-to-end testing| Validate important user journeys| Required direction
-Documentation linting| Validate Markdown and prose| Proposed
-Spell and style checking| Maintain documentation quality| Proposed
-Dependency scanning| Identify vulnerable dependencies| Required direction; tools open
-Secret scanning| Detect accidental credential exposure| Required direction; tools open
-CI automation| Execute repository quality gates| Required direction; platform open
-Container tooling| Reproducible application environments| Proposed
+Category| Repository requirement
+Editor configuration| Consistent formatting defaults.
+Frontend formatting| Consistent frontend source formatting.
+Frontend linting| Frontend code-quality validation.
+Backend formatting| Consistent backend source formatting.
+Backend linting| Backend code-quality validation.
+Static analysis| Detection of defects and unsafe patterns.
+Type checking| Validation of supported static types.
+Unit testing| Validation of isolated behavior.
+Integration testing| Validation of component interactions.
+End-to-end testing| Validation of important user workflows.
+Documentation linting| Markdown and prose validation.
+Link checking| Detection of broken documentation links.
+Dependency analysis| Identification of dependency risks.
+Secret scanning| Detection of accidentally committed credentials.
+CI automation| Execution of required repository quality gates.
 
-11.3 Documentation quality tools
+Specific tools and versions must be recorded in the Technology Stack decision register when they constitute technology selections.
 
-The proposed documentation validation stack includes:
+11.3 Documentation validation
+
+The proposed documentation validation tools are:
 
 - Vale for prose and style validation.
-- markdownlint-cli2 for Markdown linting.
+- "markdownlint-cli2" for Markdown linting.
+- Link checking for internal and external documentation references.
 - Docusaurus build validation if Docusaurus is approved as the documentation platform.
-- Link checking where supported.
 
-Tool configuration must be consistent with the project's documentation conventions.
+Tool configuration must follow the project's documentation conventions.
+
+The presence of a tool in this proposal does not mean it has already been installed or integrated into CI.
 
 11.4 Frontend tooling
 
-Frontend tooling should be selected after the frontend framework and runtime are approved.
+Frontend tooling must be selected after the frontend framework and runtime decisions are resolved.
 
-The evaluation should cover:
+The evaluation must cover:
 
 - Package management.
 - Formatting.
@@ -775,9 +657,9 @@ The evaluation should cover:
 
 11.5 Backend tooling
 
-Backend tooling should be selected after the backend language and framework are approved.
+Backend tooling must be selected after the backend runtime and framework decisions are resolved.
 
-The evaluation should cover:
+The evaluation must cover:
 
 - Runtime management.
 - Dependency management.
@@ -789,21 +671,21 @@ The evaluation should cover:
 - Database migration validation.
 - Security analysis.
 
-11.6 Tool configuration ownership
+11.6 Configuration ownership
 
-Tool configuration should be maintained in the repository.
+Tool configuration should be maintained in the repository where practical.
 
-Avoid relying on undocumented local machine settings.
+Required validation must not depend on undocumented local machine settings.
 
-A developer should be able to reproduce the required validation workflow using documented prerequisites and repository configuration.
-
----
+A contributor must be able to reproduce the documented validation workflow using its stated prerequisites.
 
 12. Local Development Environment
 
-12.1 Development environment requirements
+12.1 Development requirements
 
-The project should provide a documented local development environment that supports:
+The project must provide documented local development instructions for the capabilities introduced by each implementation milestone.
+
+As application development progresses, the environment may need to support:
 
 - Application execution.
 - Database connectivity.
@@ -816,31 +698,31 @@ The project should provide a documented local development environment that suppo
 
 12.2 Environment consistency
 
-Development environments should minimize differences that can cause inconsistent behavior.
+Development environments should minimize differences that cause inconsistent behavior.
 
-Where containerization is approved, container-based development may provide consistent service dependencies.
+Container-based development may be introduced when approved and when it provides a measurable benefit.
 
-Containers should not be introduced solely for appearance or convention.
+Containers must not be introduced solely for convention or appearance.
 
-12.3 Supported operating systems
+12.3 Operating system support
 
-The supported developer operating systems must be explicitly documented after the technology stack is approved.
+Supported developer operating systems must be documented after the relevant runtime and tooling compatibility has been evaluated.
 
-Cross-platform support should be considered for development scripts and tooling where practical.
+Cross-platform development scripts should be preferred where practical.
 
 12.4 Prerequisite documentation
 
-The development guide should document:
+Development documentation must identify applicable:
 
 - Supported operating systems.
 - Required runtimes.
 - Required tools.
-- Dependency installation.
+- Dependency installation procedures.
 - Environment configuration.
 - Database setup.
 - Application startup.
 - Test execution.
-- Troubleshooting.
+- Troubleshooting guidance.
 
 12.5 Development data
 
@@ -848,81 +730,80 @@ Local development data must be synthetic or appropriately sanitized.
 
 Development environments must not connect to production data by default.
 
----
+13. Continuous Integration
 
-13. Continuous Integration Foundations
+13.1 Purpose
 
-13.1 CI purpose
+Continuous integration must provide repeatable validation before changes are accepted into protected branches.
 
-Continuous integration should validate changes consistently before they are accepted into protected branches.
+The CI platform remains an open technology decision. GitHub Actions may be evaluated, but this document does not approve it.
 
-13.2 Proposed workflow structure
+13.2 Workflow organization
 
-The repository may use:
+Once a CI platform is approved, repository automation should be organized around actual validation responsibilities.
 
-.github/
-└── workflows/
-    ├── documentation.yml
-    ├── frontend.yml
-    ├── backend.yml
-    ├── security.yml
-    └── repository.yml
+Potential workflow responsibilities include:
 
-This is a candidate organization, not an instruction to create empty workflows.
+- Documentation validation.
+- Frontend validation.
+- Backend validation.
+- Security validation.
+- Repository configuration validation.
 
-Workflow separation should reflect actual execution responsibilities and avoid unnecessary duplication.
+Workflow files must not be created as empty placeholders.
 
-13.3 Required validation stages
+13.3 Required validation responsibilities
 
-The CI pipeline should support:
+The CI implementation should support applicable checks for:
 
-1. Repository configuration validation.
+1. Repository configuration.
 2. Documentation linting.
-3. Frontend formatting and linting.
-4. Backend formatting and linting.
-5. Static analysis and type checking where applicable.
-6. Unit tests.
-7. Integration tests.
-8. Build verification.
-9. Security and dependency checks.
-10. Migration validation where applicable.
+3. Documentation link validation.
+4. Frontend formatting and linting.
+5. Backend formatting and linting.
+6. Static analysis and type checking.
+7. Unit tests.
+8. Integration tests.
+9. Build verification.
+10. Dependency and security checks.
+11. Database migration validation where applicable.
 
-Only applicable checks should run. The pipeline should not require a database for documentation-only changes.
+Only relevant checks should run for a change.
+
+Documentation-only changes must not require application services or a database unless the documentation build explicitly depends on them.
 
 13.4 Workflow security
 
-Automation must follow least privilege.
+CI automation must follow least-privilege principles.
 
 Requirements include:
 
-- Restrict workflow token permissions.
-- Avoid exposing secrets to untrusted pull-request code.
-- Pin third-party actions according to an approved policy.
-- Avoid executing untrusted scripts with production credentials.
-- Review changes to workflow permissions.
-- Preserve useful execution logs without exposing sensitive values.
+- Restricting workflow token permissions.
+- Protecting secrets from untrusted pull-request code.
+- Pinning third-party actions according to an approved policy.
+- Avoiding production credentials in untrusted execution contexts.
+- Reviewing workflow permission changes.
+- Preserving useful execution logs without exposing sensitive information.
 
-13.5 CI failure policy
+13.5 Failure behavior
 
 Required checks must fail clearly when validation fails.
 
-A successful pipeline must not conceal skipped or disabled mandatory checks.
+A successful pipeline must not conceal skipped, disabled, or incorrectly configured mandatory checks.
 
-Exceptions require explicit approval and documentation.
-
----
+Exceptions must follow the approval and documentation requirements in Engineering Standards.
 
 14. Dependency and Package Management
 
 14.1 Dependency ownership
 
-Every application or package must declare and manage its own dependencies.
+Each application and shared package must declare and manage its own dependencies.
 
-Unnecessary cross-application dependency sharing should be avoided.
+Unnecessary cross-application dependency sharing must be avoided.
 
-14.2 Reproducible dependencies
+14.2 Reproducibility
 
-The project should use lockfiles or equivalent mechanisms to make dependency installation reproducible.
+Applications and packages must use lockfiles or equivalent mechanisms where supported to make dependency installation reproducible.
 
 Lockfiles must be maintained according to the selected package manager.
 
@@ -930,7 +811,7 @@ Lockfiles must be maintained according to the selected package manager.
 
 Dependency updates must be reviewed and tested.
 
-Security updates should receive priority based on risk.
+Security updates must receive priority according to their risk.
 
 14.4 Version compatibility
 
@@ -938,13 +819,13 @@ Supported runtime and dependency versions must be documented.
 
 Major version changes require compatibility assessment and appropriate regression testing.
 
-14.5 Package boundaries
+14.5 Dependency boundaries
 
-Shared packages must not create circular dependencies between applications.
+Shared packages must not introduce circular dependencies between applications.
 
-The dependency graph should remain understandable and enforceable.
+The repository dependency graph must remain understandable and enforceable.
 
----
+Dependency licensing and distribution requirements are governed by the Software Licensing and Dependency Policy and its governing ADR.
 
 15. Repository Security
 
@@ -964,11 +845,11 @@ The repository must not contain:
 
 Repository permissions must follow least privilege.
 
-Protected branch rules should require appropriate review and successful validation.
+Branch protection and review requirements must be configured through the approved repository governance process.
 
-15.3 Automated security checks
+15.3 Security validation
 
-The project should introduce suitable controls for:
+The repository should introduce suitable controls for:
 
 - Secret detection.
 - Dependency vulnerabilities.
@@ -976,33 +857,31 @@ The project should introduce suitable controls for:
 - Workflow security.
 - Container image vulnerabilities when containers are used.
 
-The selected tools and enforcement levels remain open decisions.
+Specific tools and enforcement levels remain subject to the Technology Stack and Engineering Standards.
 
-15.4 Sensitive files
+15.4 Secret exposure response
 
-Local configuration files and generated credentials must be excluded from source control.
+If a secret is committed accidentally, removing it from the latest commit is insufficient.
 
-If a secret is committed accidentally, deleting it from the latest commit is not sufficient. The credential must be revoked or rotated and the incident handled through the security process.
-
----
+The credential must be revoked or rotated, and the incident must be handled through the applicable security process.
 
 16. Repository Maintenance
 
-16.1 Directory ownership
+16.1 Ownership
 
-Every maintained directory should have an identifiable owner or responsible team.
+Maintained directories and repository-level automation must have identifiable owners.
 
-16.2 Dead code and unused resources
+16.2 Obsolete resources
 
 Remove obsolete scripts, unused dependencies, duplicate configuration, and abandoned generated artifacts.
 
 16.3 Documentation maintenance
 
-Directory changes, development commands, and tooling changes must be reflected in the relevant documentation.
+Changes to directory organization, development commands, and tooling must be reflected in the relevant documentation.
 
 16.4 Repository health
 
-Periodically review:
+Review repository health periodically, including:
 
 - Dependency freshness.
 - Security findings.
@@ -1015,177 +894,147 @@ Periodically review:
 
 16.5 Repository growth
 
-Large assets, generated datasets, and binary artifacts must be evaluated before being committed.
+Large assets, generated datasets, and binary artifacts must be evaluated before they are committed.
 
 Use appropriate external storage or artifact management when repository history would otherwise become unnecessarily large.
 
----
+17. Implementation Boundaries and Sequence
 
-17. Implementation Sequence
+Repository implementation must follow the approved project milestones.
 
-The proposed repository foundation should be established in controlled stages.
+17.1 Milestone 04: Repository foundations
 
-Stage| Objective| Expected result
-1| Approve repository layout| Agreed directory and ownership model.
-2| Establish root configuration| EditorConfig, Git attributes, ignore rules, and contribution guidance.
-3| Establish documentation organization| Consistent documentation index and navigation.
-4| Approve runtime and package managers| Reproducible development prerequisites.
-5| Establish frontend foundation| Minimal frontend application structure.
-6| Establish backend foundation| Minimal backend application structure.
-7| Establish shared contracts| Controlled API contract location.
-8| Establish test foundations| Repeatable unit and integration test execution.
-9| Establish CI quality gates| Automated validation for relevant changes.
-10| Validate repository foundation| Reproducible setup and passing required checks.
+Milestone 04 covers repository-level foundations, including:
 
-Stages 5 through 10 must not begin until their relevant technology and architecture decisions are approved.
+- Approved monorepo organization.
+- Documentation organization.
+- Root repository configuration.
+- Contribution guidance.
+- Repository ownership conventions.
+- Development and maintenance expectations.
 
----
+It does not authorize application scaffolding or production infrastructure implementation.
+
+17.2 Milestone 05: Architecture validation
+
+Milestone 05 validates architectural assumptions and foundational test requirements.
+
+Repository tooling must support the approved validation approach without introducing unapproved application technologies.
+
+17.3 Milestone 06: Application foundation
+
+Application directories and their implementation tooling may be introduced when the relevant technology and architecture decisions are approved.
+
+The initial implementation should establish a thin, testable end-to-end foundation rather than prematurely creating every planned capability.
+
+17.4 Later milestones
+
+Additional infrastructure, workflows, applications, packages, and automation must be introduced as approved requirements justify them.
+
+Do not treat the target repository tree as permission to implement future milestone scope early.
 
 18. Acceptance Criteria
 
-Milestone 04 is complete when:
+This document supports Milestone 04 acceptance.
 
 Repository organization
 
-- [ ] The repository layout is approved.
-- [ ] Application boundaries are documented.
-- [ ] Backend domain ownership is reflected in the proposed structure.
-- [ ] Shared package responsibilities are defined.
-- [ ] Documentation locations are consistent.
-- [ ] Infrastructure and scripts have clear responsibilities.
+- [ ] The monorepo strategy is reflected in the repository.
+- [ ] Root-level directory responsibilities are documented.
+- [ ] Documentation ownership is consistent.
+- [ ] Repository configuration ownership is clear.
+- [ ] Future application and infrastructure boundaries are documented without premature implementation.
+- [ ] No unnecessary empty directories are introduced.
 
-Configuration
+Configuration and governance
 
 - [ ] EditorConfig policy is established.
 - [ ] Git attribute policy is established.
 - [ ] Git ignore rules are reviewed.
-- [ ] Environment configuration rules are documented.
+- [ ] Contribution requirements are documented.
 - [ ] Secret-handling expectations are defined.
+- [ ] Repository changes follow the approved milestone boundaries.
 
-Development tooling
+Tooling and validation
 
-- [ ] Required tool categories are agreed.
-- [ ] Tool selections are recorded.
-- [ ] Runtime and dependency management are reproducible.
-- [ ] Local development prerequisites are documented.
-- [ ] Test execution commands are documented.
+- [ ] Tooling requirements are documented.
+- [ ] Technology selections remain in the Technology Stack decision register.
+- [ ] Documentation validation requirements are defined.
+- [ ] Local development prerequisites are documented for the current milestone.
+- [ ] Required validation commands are documented when implemented.
+- [ ] CI responsibilities and security expectations are defined without assuming an unapproved provider.
 
-Automation
+Completion
 
-- [ ] CI workflow responsibilities are defined.
-- [ ] Required quality gates are identified.
-- [ ] Workflow permissions follow least privilege.
-- [ ] Failure behavior is explicit.
-- [ ] Security checks are planned.
-
-Validation
-
-- [ ] The approved repository structure is implemented.
-- [ ] No unnecessary empty directories are introduced.
-- [ ] Setup instructions are validated on supported environments.
-- [ ] Required documentation checks pass.
-- [ ] Required automated checks pass.
+- [ ] The approved repository foundation is implemented.
+- [ ] Relevant documentation is consistent.
+- [ ] Applicable repository checks pass.
 - [ ] Outstanding decisions and risks are recorded.
+- [ ] Implementation evidence is available for review.
 
----
+19. Decision Ownership and Change Control
 
-19. Open Decisions
+19.1 Technology decisions
 
-ID| Decision| Status
-REP-001| Confirm monorepo as the initial repository strategy| Proposed
-REP-002| Confirm frontend and backend application boundaries| Proposed
-REP-003| Confirm shared package strategy| Open
-REP-004| Confirm API contract source location| Open
-REP-005| Confirm documentation platform and publishing strategy| Open
-REP-006| Confirm supported developer operating systems| Open
-REP-007| Select frontend package manager| Open
-REP-008| Select backend dependency manager| Open
-REP-009| Select frontend formatter, linter, and type checker| Open
-REP-010| Select backend formatter, linter, and static analysis tools| Open
-REP-011| Select frontend and backend testing tools| Open
-REP-012| Select CI platform and workflow strategy| Open
-REP-013| Select secret and dependency scanning tools| Open
-REP-014| Select container and local database strategy| Open
-REP-015| Establish environment configuration conventions| Open
-REP-016| Establish branch protection and required review rules| Open
+The Technology Stack decision register is the sole authoritative register for technology selection status.
 
-These decisions must be resolved through the appropriate engineering and architecture review.
+This document must not maintain a duplicate "REP-*" technology decision register.
 
----
+19.2 Architecture decisions
 
-20. Risks and Mitigations
+Significant changes to application boundaries, module ownership, shared contracts, or integration architecture require review against the System Architecture and Domain Model.
 
-Risk| Impact| Mitigation
-Premature directory expansion| Unnecessary complexity and maintenance| Create directories only when justified.
-Weak module boundaries| Tight coupling and ownership conflicts| Enforce public interfaces and domain ownership.
-Excessive shared packages| Cross-application coupling| Share only stable, reusable contracts and capabilities.
-Inconsistent developer environments| Unreliable builds and tests| Document prerequisites and use reproducible configuration.
-Tool duplication| Maintenance overhead and conflicting checks| Select one primary tool per responsibility where practical.
-Overly complex CI| Slow feedback and difficult maintenance| Use focused workflows and appropriate change-based execution.
-Secret exposure| Security compromise| Apply ignore rules, secret scanning, and credential rotation procedures.
-Premature infrastructure| Increased cost and operational burden| Introduce infrastructure only when an approved requirement needs it.
-Documentation drift| Incorrect contributor guidance| Treat documentation changes as part of implementation.
+Create or update an ADR when the change meets the project's architecture decision criteria.
 
----
+19.3 Repository decisions
 
-21. Governance
+Repository layout and tooling changes must be reviewed for:
 
-21.1 Ownership
+- Architecture alignment.
+- Ownership clarity.
+- Reproducibility.
+- Security.
+- Maintainability.
+- Milestone compliance.
 
-The EngHub Engineering Team is responsible for maintaining this document and the repository organization.
+19.4 Open decisions
 
-21.2 Changes
+Open decisions must be recorded in their authoritative governing document.
 
-Changes to application boundaries, package ownership, tooling, and CI policy must be reviewed.
+Each decision requiring action must have an identified owner and a resolution path before approval.
 
-Significant architectural changes require an appropriate Architecture Decision Record.
+This document does not create a second list of technology decisions.
 
-21.3 Review
+20. References
 
-This document should be reviewed when:
+- "Project README" (../../README.md)
+- "Contribution Guidelines" (../../CONTRIBUTING.md)
+- "Documentation Index" (../README.md)
+- "System Architecture" (../architecture/system-architecture.md)
+- "Domain Model" (../architecture/domain-model.md)
+- "Technology Stack" (technology-stack.md)
+- "Engineering Standards" (engineering-standards.md)
+- "Architecture Validation and Foundational Tests" (architecture-validation-and-foundational-tests.md)
+- "Software Licensing and Dependency Policy" (../architecture/software-licensing-and-dependency-policy.md)
+- "Language Architecture ADR" (../decisions/ADR-TECH-001-language-architecture.md)
 
-- The technology stack is approved or materially changed.
-- The modular monolith structure evolves.
-- New application components are introduced.
-- Development tooling changes.
-- CI or security policies change.
-- The project enters a new implementation phase.
-
----
-
-22. Approval and Implementation Gate
-
-This document is ready for approval when:
-
-1. The monorepo strategy is agreed.
-2. Application and package responsibilities are clear.
-3. Documentation ownership is consistent.
-4. Development tooling selection criteria are accepted.
-5. Local environment requirements are understood.
-6. CI and repository security expectations are agreed.
-7. Open decisions have owners and resolution plans.
-8. The proposed layout is consistent with the approved technology stack and architecture.
-
-Approval of this document does not authorize implementation of unapproved product capabilities.
-
-Repository foundation work must follow the approved milestone plan and the applicable engineering quality gates.
-
----
-
-23. Document Control
+21. Document Control
 
 Attribute| Value
 Document owner| EngHub Engineering Team
 Document status| Draft for review
 Approval status| Pending
-Document version| 1.0.0
+Document version| 1.1.0
 Approval authority| Project owner
-Last updated| 2026-12-26
+Last updated| 2026-12-27
 Approval date| Pending
 
-23.1 Change history
+21.1 Change history
 
 Version| Change
 1.0.0| Initial repository structure and development tooling specification.
+1.1.0| Narrowed scope to repository organization and tooling; clarified milestone boundaries; removed the duplicate repository technology decision register; aligned CI and tooling status with the Technology Stack.
+
+---
 
 End of document.
