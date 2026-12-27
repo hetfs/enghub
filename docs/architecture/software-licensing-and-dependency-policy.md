@@ -4,254 +4,213 @@ Attribute| Value
 Status| Draft for review
 Approval| Pending
 Authority| HETFS LTD
-Governing ADR| "ADR-LIC-001: EngHub Software Licensing" (../decisions/ADR-LIC-001-software-licensing.md)
+Governing decision| "ADR-LIC-001: Software Licensing" (../decisions/ADR-LIC-001-software-licensing.md)
 
 1. Purpose
 
-This policy defines how EngHub evaluates, approves, uses, and distributes third-party software and dependencies.
+This policy defines how EngHub selects, reviews, records, and distributes software licenses and third-party dependencies.
 
-It implements ADR-LIC-001 and applies to software maintained or distributed as part of EngHub.
+It applies to:
 
-The policy does not approve a particular technology, dependency, vendor, or implementation.
+- Application and infrastructure dependencies.
+- Development, build, test, and deployment tools.
+- Third-party source code and reusable components.
+- Generated, vendored, and modified third-party code.
+- Software distributed with or as part of EngHub.
+
+The policy implements ADR-LIC-001. It does not replace the license terms of individual dependencies or applicable legal requirements.
 
 2. Licensing Principles
 
-- Every dependency must have identifiable licensing terms.
-- Review exact versions, not product names alone.
-- Review direct and transitive dependencies.
-- Preserve third-party ownership, notices, and license obligations.
-- Evaluate compatibility with EngHub's distribution and deployment model.
-- Do not introduce dependencies with unresolved licensing risks.
-- Record exceptions before adopting restricted dependencies.
+EngHub follows these principles:
 
-EngHub's default license for eligible original software remains Apache-2.0.
-
-Third-party software retains its original license.
+1. Default to Apache-2.0. Original project contributions use Apache-2.0 unless an approved decision establishes otherwise.
+2. Review before adoption. Every third-party dependency requires a license and distribution-context review before approval.
+3. Preserve attribution. Copyright notices, license texts, and other required notices must be retained.
+4. Evaluate transitive dependencies. Review must cover the dependency tree, not only direct dependencies.
+5. Record decisions. Dependency approvals and exceptions must be traceable.
+6. Prefer compatible licenses. Dependencies must not introduce obligations that conflict with the project's licensing or distribution model.
+7. Do not infer permission. Missing, ambiguous, or conflicting licensing information blocks adoption until resolved.
 
 3. License Classification
 
-Classification| Examples| Default treatment
-Permissive| Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, Zlib| Permitted after review
-Weak or file-level copyleft| MPL-2.0, EPL-2.0, LGPL| Compatibility review required
-Strong copyleft| GPL| Explicit legal and distribution review
-Network copyleft| AGPL| Explicit approval required
-Restricted or source-available| SSPL, BSL| Explicit approval required
-Proprietary or commercial| Vendor-specific terms| Contractual and legal review required
-Unknown or unlicensed| NOASSERTION, NONE, missing or conflicting terms| Blocked pending investigation
+The following classifications define the default review requirements. Classification does not constitute automatic approval of a particular dependency.
 
-These classifications are review defaults, not substitutes for examining the applicable license.
+License category| Examples| Default treatment
+Permissive| Apache-2.0, MIT, BSD, ISC, Zlib| Allowed after dependency review
+File-level copyleft| MPL-2.0, EPL| Compatibility and distribution review required
+Weak or strong copyleft| LGPL, GPL| Legal review and explicit approval required
+Network copyleft| AGPL| Explicit legal and distribution approval required
+Source-available or non-open-source| SSPL, BSL| Explicit approval required; compatibility must be established
+Proprietary or commercial| Vendor-specific terms| Explicit approval required
+Unknown or conflicting| Missing, ambiguous, or inconsistent license evidence| Blocked until resolved
 
-Reviewers must consider:
-
-- Exact license version and applicable exceptions.
-- Copyright and patent provisions.
-- Modification and redistribution obligations.
-- Linking, embedding, and integration methods.
-- Network-use obligations.
-- Source disclosure and notice requirements.
-- Deployment and commercial use.
-- Applicable legal and contractual restrictions.
+A license's classification must be verified against the exact dependency version and its applicable license text.
 
 4. Dependency Review
 
-Review every dependency before adding, upgrading, replacing, or redistributing it.
+4.1 Required Review Information
 
-A review record must include:
+Every dependency review must record:
 
-- Package and exact version.
+- Dependency name and exact version.
 - Direct or transitive dependency status.
-- Package source or registry.
-- Declared and verified license.
-- Evidence supporting the license determination.
-- Modification and integration details.
-- Intended use and distribution model.
-- Required notices and obligations.
-- Reviewer and review outcome.
-- Any conditions or approved exceptions.
+- Package source and distribution channel.
+- License identifier and supporting license evidence.
+- Whether the dependency has been modified or redistributed.
+- Intended use within EngHub.
+- Applicable attribution, notice, source-disclosure, and redistribution obligations.
+- Review outcome, reviewer, and review date.
 
-Resolve conflicts between package metadata, source files, and published license documents before approval.
+A dependency without sufficient licensing evidence must not be approved.
 
-4.1 Permissive Dependencies
+4.2 Permissive Dependencies
 
-Verify that:
+Permissive dependencies may be approved after confirming:
 
-- The declared license matches the distributed package.
-- Required copyright and license notices are preserved.
-- No incompatible additional terms apply.
-- The intended use and distribution are permitted.
+- The declared license matches the exact version being adopted.
+- Required copyright and license notices are available.
+- Distribution and modification conditions are understood.
+- No conflicting terms or additional restrictions apply.
 
-4.2 Copyleft Dependencies
+Apache-2.0, MIT, BSD, ISC, and Zlib are examples of permissive licenses. Their presence does not remove the requirement for review.
 
-MPL, EPL, LGPL, and GPL dependencies require an assessment of their applicable obligations.
+4.3 Copyleft Dependencies
 
-The assessment must address:
+Dependencies under MPL, EPL, LGPL, or GPL-family licenses require a compatibility review.
 
-- License version and exceptions.
-- Modified files and derivative works.
-- Linking, embedding, and distribution boundaries.
-- Source availability and notice requirements.
-- Compatibility with the intended deployment model.
+The review must establish:
 
-GPL dependencies require legal review before approval.
+- How the dependency is linked, integrated, or executed.
+- Whether it is modified or redistributed.
+- Which components are covered by the license obligations.
+- Whether source-code disclosure or other distribution obligations apply.
+- Whether the intended deployment and distribution model remains compatible.
 
-AGPL dependencies require explicit approval and legal review.
+GPL-family dependencies require legal review and explicit approval before adoption. AGPL dependencies also require an explicit assessment of network-service obligations.
 
-4.3 Restricted and Proprietary Dependencies
+4.4 Restricted and Proprietary Dependencies
 
-SSPL, BSL, and proprietary dependencies are not approved by default.
+Dependencies under SSPL, BSL, proprietary, commercial, or other source-available terms require explicit approval.
 
-Adoption requires:
+The review must establish whether the license permits the intended development, deployment, hosting, modification, and distribution activities.
 
-1. A documented technical justification.
-2. An assessment of licensing and distribution obligations.
-3. Legal review where required.
-4. Explicit approval by the designated HETFS LTD authority.
+A dependency must not be treated as open source solely because its source code is publicly available.
 
-4.4 Unknown or Conflicting Licensing
+4.5 Unknown or Conflicting Licenses
 
-Dependencies with missing, unknown, or conflicting licensing information must not be introduced until their licensing status is established.
+Dependencies must be blocked when:
 
-A scanner's classification alone is not sufficient evidence.
+- No reliable license information is available.
+- Package metadata conflicts with the published license.
+- License terms are ambiguous.
+- The dependency contains code with unclear provenance.
+- Required notices or source materials cannot be established.
+
+The dependency may be reconsidered when sufficient evidence resolves the issue.
 
 5. Governance and Approval
 
-Licensing decisions require distinct technical, governance, and legal responsibilities.
-
 5.1 Authorized Maintainer
 
-An authorized maintainer is an individual explicitly appointed by HETFS LTD to maintain EngHub.
+An authorized maintainer is responsible for reviewing dependency changes and enforcing this policy during project maintenance.
 
-Appointment must be recorded in an authoritative project governance record.
-
-Maintainers may:
-
-- Review dependency changes.
-- Verify licensing evidence.
-- Enforce this policy.
-- Request additional technical or legal review.
-- Approve routine changes within their documented authority.
-
-Maintainer status does not independently authorize legal exceptions or contractual commitments.
+The authorized maintainer must be formally appointed by HETFS LTD. The appointment must identify the person, scope of authority, and effective date in an authoritative governance record.
 
 5.2 Licensing Reviewer
 
-The licensing reviewer examines dependency evidence and determines whether the proposed use satisfies this policy.
+The licensing reviewer evaluates dependency metadata, license evidence, compatibility, attribution, and distribution obligations.
 
-The review must be documented with the dependency change or release record.
+The reviewer records the outcome and identifies cases that require legal review.
 
 5.3 Legal Reviewer
 
-Legal review must be performed by qualified legal counsel authorized by HETFS LTD.
+A qualified legal reviewer evaluates dependencies requiring legal interpretation, including GPL-family, AGPL, proprietary, and other restricted licensing terms.
 
-Legal review is required for GPL dependencies and for other dependencies where licensing interpretation, redistribution obligations, or contractual restrictions require legal judgment.
+A technical reviewer must not substitute their own interpretation for required legal review.
 
-A technical reviewer must not substitute personal interpretation for required legal review.
+5.4 Approval Authority
 
-5.4 Final Approval Authority
+HETFS LTD retains final authority over licensing exceptions and restricted dependency adoption.
 
-HETFS LTD must designate the individual or role authorized to approve licensing exceptions and restricted dependencies.
+Approval must be documented before the dependency is introduced into the project.
 
-The approval authority must be identifiable in the relevant decision or exception record.
-
-An unresolved appointment prevents the corresponding approval from being granted.
+The appointment of an authorized maintainer does not, by itself, grant authority to waive legal review or approve restricted licenses.
 
 6. Exceptions
 
-An exception is a narrowly scoped authorization to deviate from this policy.
+Exceptions require documented approval before adoption.
 
-Every exception must document:
+Each exception must record:
 
-- Affected dependency, version, or material.
-- Applicable license and relevant terms.
-- Technical justification.
-- Intended use and distribution model.
-- Legal assessment, where required.
-- Risks and obligations.
-- Conditions and compensating controls.
-- Named reviewer and approving authority.
-- Approval date and review or expiry date.
+- Dependency name and exact version.
+- License and supporting evidence.
+- Reason for the exception.
+- Intended use and scope.
+- Distribution and compliance obligations.
+- Required safeguards or restrictions.
+- Approver and approval date.
+- Review or expiration date.
 
-Exceptions apply only to their documented scope.
-
-An exception does not automatically approve other versions, dependencies, components, or distribution models.
-
-Exceptions cannot override applicable law or contractual obligations.
+An exception applies only to its recorded scope. It must not be interpreted as general approval of the same license or other versions of the dependency.
 
 7. Copyright and Source-File Notices
 
-Eligible original EngHub source files must identify their copyright ownership and license.
+Original source files must include the applicable copyright and license notices required by project policy.
 
-For example:
+For source files where a license identifier is appropriate, use the SPDX identifier:
 
-Python and shell
-
-# SPDX-FileCopyrightText: 2026 HETFS LTD
 # SPDX-License-Identifier: Apache-2.0
 
-TypeScript and JavaScript
-
-// SPDX-FileCopyrightText: 2026 HETFS LTD
 // SPDX-License-Identifier: Apache-2.0
 
-Preserve third-party copyright and licensing notices.
+Third-party files must retain their original notices and license conditions. Do not replace third-party licensing information with the project's default license.
 
-Do not apply HETFS LTD ownership or Apache-2.0 notices to third-party, copied, vendored, or separately licensed material without the necessary rights.
+8. Contributions and Distribution
 
-8. Contribution and Distribution
+Contributions and releases must comply with ADR-LIC-001 and the project's contribution requirements.
 
-Contributions follow the "EngHub contribution guidelines" (../../CONTRIBUTING.md).
+- Contributors retain copyright in their contributions.
+- Contributions are made under the project's accepted licensing terms.
+- A Developer Certificate of Origin sign-off is required as defined by the contribution policy.
+- A DCO sign-off does not replace a license review or transfer copyright.
+- No Contributor License Agreement is required under the current licensing decision.
+- Distribution must include applicable license texts, copyright notices, and third-party attribution.
 
-The project uses Developer Certificate of Origin 1.1 sign-off. A DCO sign-off does not replace licensing review or transfer copyright ownership.
-
-Distributions must preserve applicable third-party:
-
-- License texts.
-- Copyright notices.
-- Attribution requirements.
-- Required source availability.
-- Other redistribution obligations.
-
-The root LICENSE file contains the complete Apache-2.0 license.
-
-Add a NOTICE file when required by Apache-2.0 or to preserve applicable attribution.
+The release process must not proceed while unresolved licensing obligations remain.
 
 9. Verification and Compliance
 
-Dependency review is required before adoption and during release review.
+Licensing compliance must be reviewed during dependency changes and before releases.
 
-Verification tooling must be evaluated before adoption. Its configuration must define:
+The project currently relies on manual review. Automated dependency analysis, REUSE validation, and Software Bill of Materials generation are not considered implemented until their tools, configuration, validation, and ownership have been established.
 
-- Supported package ecosystems.
-- Direct and transitive dependency coverage.
-- License identification and evidence.
-- Exception handling.
-- Unresolved and conflicting license treatment.
-- False-positive and false-negative review.
-- Maintenance ownership.
+Any proposed automation must have:
 
-An automated scan does not constitute legal approval or prove licensing compliance.
+- A defined review scope.
+- A documented configuration.
+- Validation against known dependency and license cases.
+- A process for handling false positives and false negatives.
+- A maintenance owner.
+- Documented limitations.
 
-The project may evaluate tools such as the "OSS Review Toolkit" (https://oss-review-toolkit.org/), subject to validation against actual project dependencies.
+Automation supports review but does not replace approval or legal interpretation.
 
 10. Unresolved Governance Appointments
 
-The following appointments remain pending:
+The following appointments must be resolved before this policy can receive final approval.
 
-Responsibility| Required appointment
-Authorized maintainer| Named HETFS LTD appointee
-Licensing reviewer| Named responsible reviewer
-Legal reviewer| Qualified legal counsel
-Final exception authority| Named HETFS LTD approval authority
+Appointment| Required responsibility| Status
+Authorized maintainer| Dependency review and policy enforcement| Unassigned
+Licensing reviewer| License evidence and compatibility review| Unassigned
+Legal reviewer| Legal interpretation of restricted and copyleft licenses| Unassigned
+Final approval authority| Licensing exceptions and restricted dependency adoption| HETFS LTD
 
-Until these appointments are recorded, approvals requiring those responsibilities remain blocked.
+These are governance appointments, not technology decisions. No individual or role is assumed to hold authority until formally appointed.
 
-References
+11. References
 
-- "ADR-LIC-001: EngHub Software Licensing" (../decisions/ADR-LIC-001-software-licensing.md)
-- "Contributing to EngHub" (../../CONTRIBUTING.md)
-- "Apache License 2.0" (https://www.apache.org/licenses/LICENSE-2.0)
-- "SPDX License List" (https://spdx.org/licenses/)
-- "SPDX Specifications" (https://spdx.github.io/spdx-spec/)
-- "CycloneDX" (https://cyclonedx.org/)
-- "Developer Certificate of Origin 1.1" (https://developercertificate.org/)
-- "OSS Review Toolkit" (https://oss-review-toolkit.org/)
+- "ADR-LIC-001: Software Licensing" (../decisions/ADR-LIC-001-software-licensing.md)
+- "Contributing" (../../CONTRIBUTING.md)
+- "Engineering Standards" (../engineering/engineering-standards.md)
+- "Technology Stack" (../engineering/technology-stack.md)
