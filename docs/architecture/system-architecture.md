@@ -2,129 +2,70 @@
 
 | Field | Value |
 |---|---|
-| Version | 2.3.0 |
+| Version | 2.4.0 |
 | Status | Draft for review; approval pending |
 | Owner | EngHub Architecture Team |
-| Path | `docs/architecture/system-architecture.md` (`hetfs/enghub`) |
-| Last updated | 2026-12-26 |
+| Approval authority | Project owner |
 
 ## 1. Purpose and Authority
 
-This document defines EngHub's logical structure, module boundaries, interactions and architectural constraints.
+Defines logical structure, module boundaries, interactions and architectural constraints.
 
-| Document | Authority |
+| Subject | Authority |
 |---|---|
-| Product scope | Capabilities, release inclusion, exclusions, priorities |
-| Product requirements | Behavior within approved scope |
-| System architecture | Structure, boundaries, interactions |
-| Domain model | Concepts, relationships, states, invariants |
-| Engineering standards | Implementation and quality rules |
-| Architecture validation | Compliance checks |
-| ADRs | Decisions, rationale, status, history |
-| Roadmap | Sequencing and milestones |
+| Capabilities and release inclusion | [Product Scope](../product/scope.md) |
+| Behaviour | [Product Requirements](../product/product-requirements.md) |
+| Structure and interactions | This document |
+| Concepts, states, invariants | [Domain Model](domain-model.md) |
+| Decisions | [ADRs](../decisions/) |
+| Implementation and validation | [Engineering documents](../engineering/) |
 
-- ADRs, modules and interfaces never authorize a capability.
-- Resolve conflicts through the document that owns the subject, then update dependents. Newer documents do not override approved decisions.
+ADRs, modules and interfaces do not authorize capabilities. Newer documents do not override approved decisions.
 
 ## 2. Product Context
 
-**Pillars:** Education and Learning; Competency Development and Verification; Professional Growth; Economic Participation; Community and Knowledge.
-
-**Direction:** Learn → Practice → Build → Verify → Showcase → Connect → Earn → Advance. This is not R1 scope.
+Five pillars, defined in [Product Vision](../product/product-vision.md): Education and Learning; Competency Development and Verification; Professional Growth; Economic Participation; Community and Knowledge.
 
 ## 3. System Context
 
 ```mermaid
 flowchart TB
-    subgraph Actors["People and Organizations"]
-        Learner
-        Educator
-        Assessor
-        Organization["Organization Representative"]
-        Professional["Professional Participant"]
-        Community["Community Participant"]
-        Administrator["Platform Administrator"]
-        Governance["Governance Authority"]
-    end
-
-    EngHub["EngHub Platform"]
-
-    subgraph External["External Systems"]
-        Identity["Identity Providers"]
-        Content["Content Providers"]
-        Notify["Notification Providers"]
-        Storage["Object Storage"]
-        Other["Other Approved Integrations"]
-    end
-
-    Actors --> EngHub
-    EngHub <--> Identity
-    EngHub <--> Content
-    EngHub --> Notify
-    EngHub <--> Storage
-    EngHub <--> Other
+    Actors["Learners, educators, assessors, organizations, professionals, community, administrators, governance"] --> EngHub["EngHub"]
+    EngHub <--> Identity["Identity providers"]
+    EngHub <--> Content["Content providers"]
+    EngHub --> Notify["Notification providers"]
+    EngHub <--> Storage["Object storage"]
+    EngHub <--> Other["Other approved integrations"]
 ```
 
 ### 3.1 Integration Rules
 
-- Isolate providers behind adapters or module-owned interfaces.
+- Isolate providers behind module-owned interfaces and adapters.
 - Provider responses are not automatically authoritative or trusted for authorization.
 - Handle authentication, timeouts, retries, duplicates, unknown outcomes, contract changes and reconciliation.
 - Minimize shared data and respect licence and access restrictions.
 - Known withdrawal, revocation, deletion or restriction blocks discovery and delivery.
-- During temporary refresh failures, clearly identified stale metadata may remain. It never overrides a known restriction.
+- Clearly marked stale metadata may remain during refresh failures, never overriding a known restriction.
 
 ## 4. Logical Architecture
 
-EngHub starts as a modular monolith. Technology choices belong to the technology stack document.
+A modular monolith. Microservices are not the default.
 
 ```mermaid
 flowchart TB
-    subgraph Experience["Experience Layer"]
-        Web
-        Mobile
-        Admin["Administration"]
-        Clients["Approved External Clients"]
-    end
-
-    subgraph Application["Application Layer"]
-        API["Application Interfaces"]
-        Commands["Command Handlers"]
-        Queries["Query Handlers"]
-        Authz["Authorization Enforcement"]
-    end
-
-    subgraph Domain["Domain Layer"]
-        Platform["Platform Modules"]
-        Business["Business Modules"]
-        Gov["Governance"]
-        Workflow["Workflow Coordination"]
-    end
-
-    subgraph Infrastructure["Infrastructure Layer"]
-        DB["Relational Persistence"]
-        Outbox["Transactional Outbox"]
-        Objects["Object Storage"]
-        Adapters["External Adapters"]
-        Delivery["Event Delivery"]
-        Observe["Observability"]
-    end
-
-    Experience --> API
-    API --> Commands
-    API --> Queries
-    Commands --> Authz
-    Queries --> Authz
-    Authz --> Domain
-    Domain --> Infrastructure
+    Experience["Experience: web, mobile, administration, approved clients"] --> Application["Application: interfaces, commands, queries, authorization"]
+    Application --> Domain["Modules: Platform, Business, Governance, Coordination"]
+    Infrastructure["Infrastructure: persistence, outbox, storage, adapters, delivery, observability"] -.->|implements module interfaces| Domain
 ```
 
 | Layer | Responsibility |
 |---|---|
-| Experience | User interaction; no authoritative rules or security decisions |
-| Application | Validation, dispatch, authorization integration, idempotency, workflow initiation |
+| Experience | Interaction; no authoritative rules or security decisions |
+| Application | Validation, dispatch, authorization, idempotency, workflow initiation |
 | Domain | Rules, state, invariants, events, transaction boundaries |
-| Infrastructure | Technical services; owns no business rules |
+| Infrastructure | Technical services; no business rules |
+
+**Accepted:** Python core; Rust only for justified specialized components ([ADR-TECH-001](../decisions/ADR-TECH-001-language-architecture.md)); Apache-2.0 and DCO ([ADR-LIC-001](../decisions/ADR-LIC-001-software-licensing.md)). Other selections are recorded in the [Technology Stack](../engineering/technology-stack.md).
 
 ## 5. Modules and Dependencies
 
@@ -132,70 +73,58 @@ flowchart TB
 
 | Module | Class | Owns |
 |---|---|---|
-| Identity and Access | Platform | Accounts, authentication, sessions, shared authorization, memberships, invitations, roles |
-| Media | Platform | File identity, versions, storage, scanning, quarantine, availability |
-| Audit | Platform | Accountability records, controlled append |
-| Notifications | Platform | Requests, routing, templates, delivery |
+| Identity and Access | Platform | Accounts, authentication, sessions, authorization, organization memberships, invitations, roles |
+| Media | Platform | File identity, versions, storage, scanning, availability |
+| Audit | Platform | Accountability records |
+| Notifications | Platform | Requests, templates, routing, delivery |
 | Discovery | Platform | Derived indexes, search, ranking |
-| Organizations | Business | Profiles, classification, status, verification state |
-| Education | Business | Catalog, pathways, content governance, content providers |
+| Organizations | Business | Organization profiles, classification, status, verification state |
+| Education | Business | Catalog, content, pathways, content providers, competency frameworks |
 | Learning | Business | Enrollment, delivery, progress, completion |
-| Assessment | Business | Assessments, evidence eligibility, decisions, competencies |
-| Credentials | Business | Credential eligibility, issuance, lifecycle |
-| Professional Development | Business | Professional profiles, development, opportunities |
-| Economic Participation | Business | Participation and earning workflows |
-| Community | Business | Discussions, collaboration, moderation |
-| Governance | Governance | Cases, adjudication, authority, rationale, history |
-| Workflow Coordination | Coordination | Execution state, history, retries, escalation |
+| Assessment | Business | Assessments, evidence eligibility, competency decisions |
+| Credentials | Business | Credential eligibility and lifecycle |
+| Professional Development | Business | Professional profiles, portfolios, development records |
+| Economic Participation | Business | Opportunities; future participation workflows |
+| Community | Business | Communities, memberships, discussions, moderation |
+| Governance | Governance | Cases, decisions, authority, rationale |
+| Workflow Coordination | Coordination | Execution state, retries, escalation |
 
-- Learning uses Education's definitions and does not award competencies.
-- Professional Development does not duplicate identity, learning or competency authority.
-- Economic Participation does not imply a marketplace or payment capability.
-- Audit does not replace domain or workflow history.
+Learning does not award competencies. Ownership of a capability does not authorize it.
 
 ### 5.2 Dependency Direction
 
 ```mermaid
 flowchart TB
-    Experience --> Application
     Application --> Business
     Application --> Platform
-    Application --> Governance
-    Application --> Workflow["Workflow Coordination"]
-
+    Application --> Control["Governance and Workflow Coordination"]
     Business --> Platform
-    Governance --> Platform
-    Workflow --> Platform
-    Governance -. "decision contract" .-> Business
-    Workflow -. "participant contract" .-> Business
-
-    Business --> Infrastructure
-    Platform --> Infrastructure
-    Governance --> Infrastructure
-    Workflow --> Infrastructure
+    Control --> Platform
+    Control -.->|public contracts| Business
 ```
 
-- Modules interact only through public contracts, never another module's private persistence.
+- Modules interact only through public contracts, never private persistence.
 - Platform modules never depend on Business modules.
+- Business-to-Business dependencies need approval; candidates are listed in the Domain Model.
 - Circular dependencies are prohibited.
-- Dependencies are explicit and reviewable. Arrows do not permit arbitrary calls.
 
 ### 5.3 Contracts
 
-Contracts define owner, fields, semantics, validation, authorization, idempotency, version compatibility, errors and lifecycle effects.
+Each contract defines owner, fields, semantics, validation, authorization, idempotency, compatibility, errors and lifecycle effects.
 
-- **Commands:** the owner validates identity, authorization, eligibility, state, preconditions, idempotency key and expected aggregate version.
-- **Queries:** respect ownership, authorization, data minimization, disclosure and projection freshness.
+- **Commands:** the owner checks identity, authorization, eligibility, state, idempotency key and expected aggregate version.
+- **Queries:** respect ownership, authorization, minimization, disclosure and freshness.
 - **Events:** communicate committed facts.
 
 ## 6. Data and Consistency
 
 ### 6.1 Persistence
 
-- **Planned:** PostgreSQL for transactional records; object storage for files.
-- A shared database never implies shared ownership.
-- Preserve history for decisions, evidence identity, file versions and workflows.
-- Derived data names its source, supports rebuild or reconciliation, and never overrides authoritative state.
+- **Proposed:** PostgreSQL for transactional records.
+- **Accepted direction:** S3-compatible object storage; provider open.
+- A shared database does not imply shared ownership.
+- Keep history for decisions, evidence identity, file versions and workflows.
+- Derived data names its source, is rebuildable or reconcilable, and never overrides it.
 
 ### 6.2 Transactions
 
@@ -206,67 +135,65 @@ No distributed database transactions.
 | Producer | Business change, required audit, outbox, command idempotency record |
 | Consumer | State change, consumer receipt, required audit, new outbox events |
 
-- A separate publisher delivers committed events.
-- Audit failure fails any operation requiring audit. Separating Audit storage requires a new ADR preserving or replacing this guarantee.
+A separate publisher delivers committed events. Required audit failure fails the operation; separating Audit storage needs an ADR that preserves or replaces this guarantee.
 
 ### 6.3 Idempotency
 
 | Case | Rule |
 |---|---|
 | Same command key and payload | Return original result |
-| Same key, different payload | Reject as conflict |
+| Same key, different payload | Reject |
 | Concurrent duplicates | Execute once |
 | Duplicate event with receipt | No repeated effect |
-| Workflow retry | Reuse the participant operation identity |
-| External side effect | Use provider keys where available; exactly-once is not promised |
+| Workflow retry | Reuse operation identity |
+| External side effect | Use provider keys where available; no exactly-once guarantee |
 
 Command keys are stable and scoped.
 
 ### 6.4 Status, Compensation and Reconciliation
 
-- **Statuses, defined per contract:** Requested, Accepted, Pending, Completed, Rejected, Failed, Unknown, Escalated. Accepted is not Completed.
-- **Compensation:** performed by the record's owner; not a global rollback.
-- **Reconciliation:** mandatory for missed, delayed or duplicate processing, stale state, unknown outcomes, failed compensation and lifecycle mismatches.
+- **Statuses:** Requested, Accepted, Pending, Completed, Rejected, Failed, Unknown, Escalated. Each contract defines its use; Accepted is not Completed.
+- **Compensation:** by the record's owner; not a global rollback.
+- **Reconciliation:** required for missed or duplicate processing, stale state, unknown outcomes, failed compensation and lifecycle mismatches.
 - **Outcomes:** Consistent, Recovered, Pending, Unresolved, Escalated, Failed.
-- Owners correct their own records; corrections are idempotent and audited where required.
+- Corrections are made by owners, idempotent and audited where required.
 
 ## 7. Events
 
-**Delivery:** at least once. Assume no global ordering, immediacy or downstream completion.
+Delivery is at least once. Assume no global ordering, immediacy or downstream completion.
 
 **Envelope:** event ID, type, `eventVersion` (schema), aggregate ID, `aggregateVersion` (state), producer, time, correlation ID, causation ID, payload.
 
-- Breaking changes need a new `eventVersion`.
-- Consumers validate schema and aggregate versions; test compatibility.
-- Never silently discard malformed or unsupported events.
-- Historical events keep their schema identity; upcasting is governed.
-- **Recovery:** delivery retry, consumer reprocessing, projection rebuild and business correction are distinct.
-- **Failures:** bounded retries with backoff, durable records, dead-letter handling, recovery procedures, escalation.
-- **Replay:** authorized, audited, bounded and provenance-preserving. It creates no new business decision and bypasses no rules.
+- Breaking changes need a new `eventVersion`; upcasting is governed.
+- Consumers validate versions and never silently discard unsupported events.
+- Failures use bounded backoff, durable records, dead-letter handling and escalation.
+- Retry, reprocessing, projection rebuild and business correction are distinct.
+- Replay is authorized, audited, bounded and provenance-preserving, and creates no new decision.
 
 ## 8. Workflows
 
-Workflow Coordination owns instance identity, definition version, state, history, invocations, retries, timeouts, compensation progress and escalation. Participants own their records, rules, transactions and corrections.
+Workflow Coordination owns execution; participants own records, rules and corrections.
 
 ```mermaid
 flowchart TD
-    Requested --> Accepted --> Invoke["Invoke Participant"]
-    Invoke --> Evaluate{"Outcome"}
-    Evaluate -->|Success| Done{"All Participants Complete?"}
-    Done -->|No| Invoke
-    Done -->|Yes| Completed
-    Evaluate -->|Pending| Wait["Wait or Retry"] --> Invoke
-    Evaluate -->|Failure| Compensate["Request Compensation"]
-    Evaluate -->|Unknown| Resolve["Resolve Outcome"]
-    Resolve -->|Known| Evaluate
-    Resolve -->|Unresolved| Escalated
-    Compensate -->|Recovered| Failed["Failed, Compensated"]
-    Compensate -->|Unresolved| Escalated
+    Requested -->|refused| Rejected
+    Requested --> Accepted --> Invoke["Invoke participant"]
+    Invoke --> Outcome{"Outcome"}
+    Outcome -->|Success| More{"More steps?"}
+    More -->|Yes| Invoke
+    More -->|No| Completed
+    Outcome -->|Pending| Check["Wait, then check status"] --> Outcome
+    Outcome -->|Unknown| Resolve["Reconcile"] --> Outcome
+    Outcome -->|Failed or Rejected| Compensate["Compensate completed steps"]
+    Compensate --> End["Failed, compensated"]
+    Compensate -->|unresolved| Escalated
+    Check -->|timeout| Escalated
+    Resolve -->|unresolved| Escalated
 ```
 
-- Each workflow defines its sequence, success criteria, failure handling and compensation.
-- Resolve unknown outcomes by receipt, status query, reconciliation or authorized recovery before any irreversible retry.
-- Running instances keep their definition version; migration needs an explicit policy.
+- Each workflow defines sequence, success, timeout, failure handling and compensation.
+- Resolve unknown outcomes before any irreversible retry.
+- Running instances keep their definition version.
 
 ## 9. Evidence and Competency
 
@@ -275,57 +202,52 @@ flowchart TD
 | Identifier | Meaning | Owner |
 |---|---|---|
 | `mediaAssetId` | Logical file | Media |
-| `fileVersionId` | Immutable content version | Media |
-| `evidenceReferenceId` | File version linked to an assessment context | Assessment |
+| `fileVersionId` | Immutable version | Media |
+| `evidenceReferenceId` | Version linked to an assessment context | Assessment |
 
-- Each assessment context creates its own reference. Replacement uploads never change it. Storage paths are not identity.
-- **States:** Eligible, Pending, Invalidated, Unavailable, UnderReview.
-- Media decides file status; Assessment decides eligibility.
-- Each decision records the file version and observed status version.
-- Quarantine, rejection, deletion or revocation triggers review of evidence, decisions and competencies as separate transitions.
-- Restoring a file requires reevaluation; nothing is restored automatically.
-- **Accepted risk:** status check and decision are not atomic. Monitor the exposure window.
+- Each context creates its own reference; replacements never change it. Storage paths are not identity.
+- **Eligibility:** Eligible, Pending, Invalidated, Unavailable, UnderReview.
+- Media decides file status; Assessment decides eligibility and records the observed status version.
+- Quarantine, rejection, deletion or revocation triggers separate reviews of evidence, decisions and competencies.
+- Restoration requires reevaluation.
+- **Accepted risk:** status check and decision are not atomic. Monitor the window.
 - Learners see state, permitted reason, required action and any review.
 
-**Media events:** `MediaAssetCreated`, `MediaFileVersionUploaded`, `MediaFileVersionScanStarted`, `MediaFileVersionScanPassed`, `MediaFileVersionScanFailed`, `MediaFileVersionQuarantined`, `MediaFileVersionRejected`, `MediaFileVersionAvailabilityRevoked`, `MediaFileVersionDeleted`, `MediaFileVersionRestored`
+**Media events:** `MediaAssetCreated`, `MediaFileVersionUploaded`, `MediaFileVersionScanStarted`, `MediaFileVersionScanPassed`, `MediaFileVersionScanFailed`, `MediaFileVersionQuarantined`, `MediaFileVersionRejected`, `MediaFileVersionAvailabilityRevoked`, `MediaFileVersionDeleted`, `MediaFileVersionRestored`.
 
 ### 9.2 Competency
 
-- **States:** Pending, Awarded, UnderReview, Suspended, Invalidated, Expired.
-- Transitions are policy-driven; there is no universal expiry.
-- Decisions keep version, history, evidence, context and rationale.
-- **Events:** `CompetencyAwarded`, `CompetencyReviewStarted`, `CompetencySuspended`, `CompetencyInvalidated`, `CompetencyExpired`, `CompetencyRestored`
+Transitions are policy-driven with no universal expiry. Decisions keep version, history, evidence, context and rationale. States and events are in the Domain Model.
 
 ### 9.3 Credentials
 
-- Record the exact competency decision IDs and versions used.
-- **Dependency states:** Satisfied, Pending, Unsatisfied, UnderReview, Invalidated.
+- Record exact competency decision IDs and versions.
 - Unknown or stale data never satisfies eligibility.
 - Suspension, invalidation or restoration triggers reevaluation, never automatic restoration.
 
 ## 10. Authorization
 
-- **Model:** RBAC, ABAC and ReBAC, with Policy Decision and Enforcement Points.
-- **Ownership:** Identity and Access owns shared authorization; Business modules own resource state and eligibility.
+- **Model:** RBAC, ABAC and ReBAC, with policy decision and enforcement points.
+- Identity and Access owns shared authorization; Business modules own resource state and eligibility.
 - **Outcomes:** Permit, Deny, NotApplicable, Indeterminate. Only Permit allows.
-- **Enforcement:** server-side and resource-level, using trusted identity. Validate client claims and record security-sensitive outcomes where required.
+- Enforce server-side per resource, using trusted identity.
 
-**Revocation** covers suspension, deactivation, role or membership removal, relationship or policy changes, and administrative, security or governance actions.
+**Revocation**
 
-- Publish changes by event, invalidate caches and reconcile.
+- Covers account, role, membership, relationship, policy and governance changes.
+- Publish changes, invalidate caches and reconcile.
 - Authoritative boundaries enforce immediately; derived state converges.
-- High-risk operations never use stale state; lower-risk caching needs an explicit, bounded policy.
-- Tokens and sessions do not prove current authorization.
-- Long-running operations recheck at risk-based checkpoints.
-- Revocation does not roll back committed transactions.
+- High-risk operations never use stale state; other caching is explicitly bounded.
+- Tokens do not prove current authorization; long operations recheck.
+- Committed transactions are not rolled back.
 
 ## 11. Governance
 
 **Decision envelope:** `governanceDecisionId`, `governanceCaseId`, `decisionType`, `targetModule`, `targetResourceId`, `decisionOutcome`, `decisionAuthority`, `decisionPolicyVersion`, `decidedAt`, `reason`, `evidenceReferences`, `correlationId`, `causationId`.
 
-- The target validates authority, resource, state transition, policy, idempotency, evidence and authorization before applying.
-- **States:** Submitted, Accepted, Applied, Rejected, Pending, Failed, Unknown, Escalated.
-- Distinguish business rejection from technical failure; preserve revisions.
+- The target validates authority, resource, transition, policy, idempotency, evidence and authorization before applying.
+- **Application states:** Submitted, Accepted, Applied, Rejected, Pending, Failed, Unknown, Escalated.
+- Business rejection differs from technical failure.
 
 ## 12. Accounts and Organizations
 
@@ -335,27 +257,26 @@ flowchart TD
 | Organization | Organizations | Draft, Submitted, UnderReview, Verified, Rejected, Suspended, Deactivated |
 | Membership | Identity and Access | Invited, PendingAcceptance, Active, Suspended, Revoked, Expired |
 
-- Memberships record subject, organization, type, roles, grantor, effective period, status and version.
+- Memberships record subject, organization, type, roles, grantor, period, status and version.
 - Invitations have stable IDs, expiry and explicit acceptance.
-- Role changes require authorization and trigger reevaluation.
-- Email address or domain alone never establishes membership.
+- Role changes need authorization and trigger reevaluation.
+- Email address or domain alone creates no membership.
 
 ## 13. Notifications and Discovery
 
 **Notifications**
 
-- Business modules decide whether, why, whom and how urgent; Notifications delivers.
-- Requests are durable; attempts are observable and deduplicated.
-- Reconcile unknown provider outcomes before unsafe retries.
+- Business modules decide whether, why, whom and urgency; Notifications delivers.
+- Requests are durable and deduplicated; attempts are observable.
+- Reconcile unknown outcomes before unsafe retries.
 - Failure does not roll back the originating operation.
-- Respect preferences and version templates.
-- Delivered means provider-reported, not read.
+- Respect preferences, except for mandatory security notices; version templates.
+- Delivered is provider-reported, not read.
 
 **Discovery**
 
 - Indexes are eventually consistent, rebuildable and reconciled.
-- Never leak protected information.
-- Check authoritative sources where access or state may have changed.
+- Never leak protected information; recheck the source when access may have changed.
 
 ## 14. Privacy and Retention
 
@@ -365,39 +286,38 @@ Modules own their data lifecycle. Workflow Coordination tracks cross-domain requ
 - **Request states:** Received, VerificationPending, Accepted, Processing, PartiallyCompleted, Completed, Rejected, OnHold, Escalated, Failed.
 - **Coverage:** records, replicas, indexes, caches, exports, projections, processors, backups, integrations.
 - Legal holds are explicit; release triggers reevaluation.
-- Deletion requests do not override accountability or retention obligations.
+- Deletion does not override accountability or retention duties.
 - Minimize personal data in audit records.
 
 ## 15. Security and Operations
 
 - Control file upload, scanning, retrieval, deletion and restoration.
-- Keep secrets out of code, contracts, events and ordinary logs.
+- Keep secrets out of code, contracts, events and logs.
 - Audit security-sensitive operations.
-- **Trace:** request, command, event, aggregate, workflow, operation, correlation and causation IDs; status, retries, failure class, escalation.
-- **Monitor:** backlogs, failures, lag, duplicates, unsupported versions, timeouts, unknown outcomes, compensation, reconciliation, lifecycle and revocation propagation, index freshness.
-- Observability data follows privacy and security rules.
+- **Trace:** request, command, event, aggregate, workflow, operation, correlation and causation IDs; status, retries, failure class.
+- **Monitor:** backlogs, failures, lag, duplicates, unsupported versions, timeouts, unknown outcomes, compensation, reconciliation, revocation propagation, index freshness.
 
 ## 16. Evolution
 
 - Scale first through query tuning, background processing, caching, projections and workload isolation.
-- Service extraction needs documented justification covering operations, scaling, ownership, transactions, audit, events, authorization, failures, workflows, privacy and security.
+- Service extraction needs documented justification and review of ownership, consistency, operations, security and privacy.
 - Extraction adds no cross-service database access or distributed transactions.
-- Material changes to ownership, dependencies, consistency, security or data lifecycle need explicit review.
+- Material changes to ownership, dependencies, consistency, security or data lifecycle need review.
 
 ## 17. Release Boundaries
 
 | Capability | Status |
 |---|---|
 | Institutional verification | Deferred for R1 |
-| Mentorship | Deferred |
-| Credential issuance | Conditional or deferred |
+| Mentorship and professional networking | Deferred |
+| Credential issuance | Not authorized for R1 |
 | Economic transaction processing | Not authorized |
 
-Scope changes state the reason and impact on capabilities, dependencies, architecture, security, privacy, governance and operations, and require product approval.
+Scope changes state reason and impact, and require product approval.
 
 ## 18. Decisions
 
-All listed as Approved. Records belong in `docs/decisions/`; their presence is unverified.
+Listed as approved; **records unverified**.
 
 | ADR | Decision | ADR | Decision |
 |---|---|---|---|
@@ -415,41 +335,35 @@ All listed as Approved. Records belong in `docs/decisions/`; their presence is u
 | P12 | Competency lifecycle | P25 | Cross-document authority |
 | P13 | Credential dependency | P26 | Architecture validation |
 
+ADR-TECH-001 and ADR-LIC-001 are accepted (§4).
+
 ## 19. Validation
 
-Each ADR obligation records requirement, boundary, method, evidence and status.
+Method and evidence follow [Architecture Validation](../engineering/architecture-validation-and-foundational-tests.md).
 
 | Gate | Verify |
 |---|---|
-| Architecture readiness | Scope, ownership, dependencies, contracts, data, security, privacy, ADRs, obligations |
-| Implementation compliance | Boundaries, contracts, transactions, idempotency, versioning, authorization, invariants, recovery |
-| Milestone acceptance | Functionality, compliance, tests, security, privacy, documentation, operations, risks, waivers |
+| Architecture readiness | Scope, ownership, dependencies, contracts, data, security, privacy, ADRs |
+| Implementation compliance | Boundaries, transactions, idempotency, versioning, authorization, recovery |
+| Milestone acceptance | Functionality, compliance, tests, documentation, operations, risks, waivers |
 
 - **Outcomes:** Passed, Failed, Blocked, NotApplicable, Waived.
-- **Waivers:** requirement, reason, scope, risk, approver, compensating controls, review or expiry date. They change no ADR or scope.
+- **Waivers:** requirement, reason, scope, risk, approver, controls, expiry. They change no ADR or scope.
 - Automate deterministic checks and keep human review.
-- Implementation compliance is not yet established.
+- Implementation compliance is not established.
 
 ## 20. Unresolved
 
-- Technology stack, event infrastructure and workflow implementation
-- Domain model details and contract schemas
-- Permission matrix, policy and token or session technology
-- Revocation objectives and risk classes
-- Jurisdictions, retention, legal holds, privacy request intake owner and rights matrix
-- Metrics, alerts, environments, topology and disaster recovery
-- Release scope and automated validation checks
-- Whether Discovery's consumption of Business events complies with ADR-P02
-- Which Business-to-Business dependencies are permitted
-- Whether `Pending` fully replaces the earlier `PendingFile` label
-
-## 21. References
-
-- `docs/product/scope.md`
-- `docs/product/product-requirements.md`
-- `docs/architecture/domain-model.md`
-- `docs/engineering/engineering-standards.md`
-- `docs/engineering/architecture-validation-and-foundational-tests.md`
-- `docs/engineering/repository-structure-and-tooling.md`
-- `docs/engineering/technology-stack.md`
-- `docs/decisions/README.md`
+- Remaining technology selections, event infrastructure and workflow implementation.
+- Contract schemas and domain model details.
+- Permission matrix, policy and session technology.
+- Revocation objectives and risk classes.
+- Availability, performance and capacity targets.
+- Encryption in transit and at rest, backup and disaster recovery.
+- Jurisdictions, retention, legal holds, privacy intake owner and rights matrix.
+- Environments, topology, metrics and alerts.
+- Release scope and automated validation checks.
+- Discovery consumption of Business events under ADR-P02.
+- Permitted Business-to-Business dependencies.
+- Membership transitions between Invited and PendingAcceptance.
+- Whether `Pending` fully replaces `PendingFile`.
