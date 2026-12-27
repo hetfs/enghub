@@ -1,71 +1,75 @@
 # EngHub
 
-A platform for learning, practising, verifying and applying engineering, technology and applied skills.
+A multidisciplinary platform for learning, practising, verifying and applying engineering, technology and applied skills.
 
-## Status
+## Project Status
 
-**Phase:** product, architecture and engineering foundation review. The repository is documentation-focused; no application implementation is approved yet.
+**Phase:** product, architecture and engineering foundation review.
 
-Documents marked *Draft for review* are proposals, not approved baselines.
+The repository is documentation-focused and contains no application source code. Application implementation is not approved.
+
+*Draft for review* documents are proposals. An accepted decision does not authorize implementation outside an approved milestone.
 
 ## Product Pillars
 
-Five equally important pillars, supported by shared platform services:
+The five pillars are strategically equal; delivery priority may differ.
 
 | Pillar | Scope |
 |---|---|
 | Education and Learning | Pathways, courses, labs, simulations, projects, progress tracking |
-| Competency Verification | Frameworks, assessments, evidence, independent review, credentials |
+| Competency Development and Verification | Frameworks, assessments, evidence, qualified review, credentials |
 | Professional Growth | Profiles, portfolios, mentorship, networking, career development |
 | Economic Participation | Employment, freelance work, products, consulting, grants, entrepreneurship |
 | Community and Knowledge | Discussion, collaboration, research, events, knowledge sharing |
 
-See [Product Vision](docs/product/product-vision.md) for the canonical definition.
+See [Product Vision](docs/product/product-vision.md).
 
 ## Core Requirements
 
 - Keep these distinct: knowledge acquired, skills practised, work completed, competency demonstrated, competency independently verified, and qualifications issued by authorized bodies.
-- Each discipline defines its own pathways, assessments, evidence, professional standards and safety constraints.
+- Each discipline defines its pathways, assessments, evidence requirements, professional standards and safety constraints.
 - Regulated disciplines enforce supervision, authorization and licensing requirements.
-- Economic participation is transparent, consent-based and safeguarded. Financial and regulated services need separate product, legal and operational decisions.
+- Economic participation is transparent, consent-based and safeguarded. Regulated services need separate product, legal and operational decisions.
+- Shared services support all pillars without merging their domain responsibilities.
 
-The initial set of disciplines is **unresolved** and will be defined in [Product Scope](docs/product/scope.md).
+The initial disciplines are unresolved. See [Product Scope](docs/product/scope.md).
 
 ## Technical Direction
 
-**Established**
+### Accepted
 
-- Apache-2.0 default license for eligible software, with DCO 1.1 and no CLA ([ADR-LIC-001](docs/decisions/ADR-LIC-001-software-licensing.md)).
+- Modular monolith with explicit domain ownership; microservices are not the default.
+- Python for the core application, business workflows, APIs and administration.
+- Rust only for justified specialized components, deferred until there is a measured workload, a defined boundary and an approved milestone.
+- S3-compatible object storage (provider open).
+- Apache-2.0 for eligible original software; DCO 1.1, no CLA.
 
-**Planned (pending approval)**
+See [ADR-TECH-001](docs/decisions/ADR-TECH-001-language-architecture.md) and [ADR-LIC-001](docs/decisions/ADR-LIC-001-software-licensing.md).
 
-- Modular monolith with explicit domain ownership; no initial microservices.
-- Python for the core application; Rust only where it has measurable value.
-- TypeScript, React and Next.js frontend.
-- PostgreSQL, S3-compatible object storage, REST with OpenAPI.
+### Proposed
 
-**Unresolved**
+TypeScript, React, Next.js, Django, Django REST Framework, PostgreSQL (including initial search), REST with OpenAPI, and OpenTelemetry-compatible instrumentation.
 
-- Django and Django REST Framework.
-- Container and infrastructure-as-code approach.
-- Observability tooling (OpenTelemetry-compatible).
+### Unresolved
 
-See [System Architecture](docs/architecture/system-architecture.md) and [Technology Stack](docs/engineering/technology-stack.md).
+Containers and deployment, infrastructure as code, hosting, identity, cache, task queue, message broker, and monitoring.
+
+The [Technology Stack](docs/engineering/technology-stack.md) register is authoritative. Do not add a dependency until it is approved and within an authorized milestone.
 
 ## Roadmap
 
-| Milestone | Objective |
-|---|---|
-| 00 | Repository initialization |
-| 01 | Product requirements and scope |
-| 02 | System architecture and domain boundaries |
-| 03 | Technology stack and engineering standards |
-| 04 | Repository structure and tooling |
-| 05 | Architecture validation and foundational tests |
-| 06 | Application foundation |
-| 07+ | Incremental capabilities |
+| Milestone | Objective | Status |
+|---|---|---|
+| M00 | Repository initialization | Verification Required |
+| M01 | Product requirements and scope | Verification Required |
+| M02 | System architecture and domain boundaries | Verification Required |
+| M03 | Technology stack and engineering standards | Documentation Review Pending |
+| M04 | Repository structure and tooling | Approved Scope; Verification Required |
+| M05 | Architecture validation and foundational tests | Pending |
+| M06 | Application foundation | Not Started |
+| M07+ | Incremental product capabilities | Not Started |
 
-Each milestone needs defined scope, dependencies, acceptance criteria, validation and a recorded review outcome.
+Scope approval is not completion. See [Roadmap Overview](docs/roadmap/README.md).
 
 ## Documentation
 
@@ -73,4 +77,6 @@ Start with the [Documentation Index](docs/README.md).
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [Engineering Standards](docs/engineering/engineering-standards.md) and the [Licensing and Dependency Policy](docs/architecture/software-licensing-and-dependency-policy.md). Keep changes within the approved milestone and include tests, documentation and validation evidence.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Where applicable, follow [Engineering Standards](docs/engineering/engineering-standards.md), [Repository Structure and Tooling](docs/engineering/repository-structure-and-tooling.md), and the [Licensing and Dependency Policy](docs/architecture/software-licensing-and-dependency-policy.md).
+
+Keep changes within the approved milestone, with tests, documentation and validation evidence. Never describe proposed or unverified work as implemented.
